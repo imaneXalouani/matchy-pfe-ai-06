@@ -67,7 +67,7 @@
   }
 
   // Photo du métier (portrait sur fond noir) ou, à défaut, l'illustration.
-  const NO_PHOTO = new Set(["electromenager"]);
+  const NO_PHOTO = new Set();
   const photo = (cat, lazy = true) => {
     const slug = CAT[cat][0];
     return NO_PHOTO.has(slug) ? `<svg viewBox="0 0 100 133" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="133" fill="#000"/><circle cx="50" cy="52" r="34" fill="${CAT[cat][1]}" opacity=".35"/><g transform="translate(12 18) scale(.76)">${CAT[cat][3]}</g></svg>` : `<img src="img/${slug}.webp" alt="" ${lazy ? 'loading="lazy"' : ""}>`;
@@ -318,7 +318,7 @@
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let ticking = false;
   function onScroll() {
-    nav.classList.toggle("solid", scrollY > 60);
+    nav.classList.add("solid");
     if (!still) for (const el of layers) {
       const r = el.parentElement.getBoundingClientRect();
       if (r.bottom < -200 || r.top > innerHeight + 200) continue;
@@ -331,6 +331,7 @@
   addEventListener("resize", onScroll);
 
   // ---- démarrage : un exemple déjà lancé
+  $("qlist").innerHTML = QUARTIERS.map(([n]) => `<span>${esc(n)}</span>`).join("");
   syncOutputs(); drawTiles(); showHint(); setQuartier("Sahloul"); onScroll();
   $("q").value = "il y a de l'eau partout dans ma cuisine";
   run();

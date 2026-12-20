@@ -56,17 +56,28 @@ nav.solid .expert{background:var(--card);color:var(--ink);border-color:var(--lin
 </div></nav>
 
 <style>
-.hero{position:relative;min-height:min(92vh,860px);display:grid;align-items:end;overflow:hidden;color:#fff;isolation:isolate;padding-top:110px}
-.hero .bgimg{position:absolute;inset:-12% 0 -12% 0;z-index:-2;will-change:transform}
-.hero .bgimg img{width:100%;height:100%;object-fit:cover;object-position:60% 50%}
-.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(12,18,26,.86) 0%,rgba(12,18,26,.6) 42%,rgba(12,18,26,.06) 75%),linear-gradient(0deg,var(--bg) 0%,transparent 22%)}
-.hgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:32px;align-items:end;padding-bottom:clamp(36px,6vw,80px)}
-@media(max-width:920px){.hgrid{grid-template-columns:minmax(0,1fr)}.hfloat{display:none}}
-.kicker{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:600;background:rgba(12,18,26,.45);border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:999px}
+.hero{position:relative;padding-top:65px;background:var(--bg)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:40px;align-items:start;padding-bottom:12px;margin-top:-56px;position:relative;z-index:3}
+@media(max-width:920px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.hside{display:grid;gap:16px;padding-top:72px}
+.hside .sub{margin:0;color:var(--mute);font-size:17px;border:0;padding:0}
+.hside > div{border-left:3px solid var(--coral);padding-left:14px}
+.hside b{display:block;font:700 34px/1.05 "Space Grotesk",sans-serif;color:var(--ink)}
+.hside span{color:var(--mute);font-size:15px}
+@media(max-width:920px){.hside{padding-top:0;grid-template-columns:repeat(2,minmax(0,1fr))}.hside .sub{grid-column:1/-1}.hside b{font-size:26px}}
+.panoband{position:relative;overflow:hidden;height:clamp(300px,38vw,500px);color:#fff;display:grid;align-items:end;isolation:isolate}
+.panoband .bgimg{position:absolute;inset:-10% 0;will-change:transform;z-index:-2}
+.panoband .bgimg img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.panoband::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(12,18,26,.72) 0%,rgba(12,18,26,.35) 45%,transparent 70%)}
+.ptitle{width:100%;padding:0 max(5vw,16px) 84px}
+.ptitle .kicker{background:rgba(12,18,26,.45);border-color:rgba(255,255,255,.3);color:#fff}
+.hfloat{position:absolute;right:max(5vw,16px);top:24px;z-index:2;display:grid;gap:10px;justify-items:end;will-change:transform}
+@media(max-width:700px){.hfloat{display:none}}
+.kicker{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:600;background:var(--bg2);border:1px solid var(--line);padding:6px 12px;border-radius:999px;color:var(--ink)}
 .kicker i{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 4px rgba(61,220,132,.25)}
-.hero h1{font-size:clamp(40px,5.6vw,68px);letter-spacing:-.03em;margin:18px 0 14px;max-width:14ch}
-.hero .sub{color:#e6e9ec;max-width:46ch;font-size:18px;margin:0 0 24px}
-.ask{padding:12px;display:grid;gap:10px;background:#fff;color:#15202b;border-radius:20px;box-shadow:0 20px 40px -24px rgba(0,0,0,.5);max-width:640px}
+.hero h1{font-size:clamp(36px,5vw,62px);letter-spacing:-.03em;margin:14px 0 0;max-width:13ch}
+.hero .sub{color:var(--mute);max-width:46ch;font-size:18px;margin:0 0 24px}
+.ask{padding:12px;display:grid;gap:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 18px 40px -30px rgba(0,0,0,.35);max-width:640px}
 :root[data-theme=dark] .ask{background:#161d25;color:var(--ink)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ask{background:#161d25;color:var(--ink)}}
 .ask label{font-weight:600;font-size:14px;padding:2px 8px 0;opacity:.7}
@@ -75,45 +86,43 @@ nav.solid .expert{background:var(--card);color:var(--ink);border-color:var(--lin
 .ask input{flex:1 1 260px}.ask select{flex:1 1 180px;font-size:17px}
 .go{border:0;border-radius:14px;background:#1b5fa8;color:#fff;font:700 18px "Space Grotesk",sans-serif;padding:0 28px;min-height:58px;cursor:pointer;flex:0 0 auto;transition:transform .2s var(--ease),filter .2s}
 .go:hover{background:#164f8d}
-.hint{margin:14px 4px 0;color:#e6e9ec;font-size:15px}
-.hintbtn{border:0;background:none;color:#fff;font-weight:600;cursor:pointer;padding:6px 2px;min-height:44px;text-decoration:underline dotted;text-underline-offset:4px;font-size:15px}
-.hfloat{display:grid;gap:12px;justify-items:end;will-change:transform}
+.hint{margin:12px 4px 0;color:var(--mute);font-size:15px}
+.hintbtn{border:0;background:none;color:var(--cobalt);font-weight:600;cursor:pointer;padding:6px 2px;min-height:44px;text-decoration:underline dotted;text-underline-offset:4px;font-size:15px}
 .peek{display:flex;gap:12px;align-items:center;padding:12px 16px 12px 12px;border-radius:16px;background:rgba(255,255,255,.96);color:#15202b;width:min(330px,100%);box-shadow:0 16px 30px -18px rgba(0,0,0,.6);animation:up .8s var(--ease) both;animation-delay:calc(400ms + var(--i) * 120ms)}
 .peek img{width:58px;height:58px;object-fit:cover;object-position:50% 18%;border-radius:14px;background:#000}
 .peek b{display:block;font:700 16px "Space Grotesk",sans-serif}
 .peek span{font-size:14px;color:#5b6470}
 .peek em{margin-left:auto;font-style:normal;font:700 18px "Space Grotesk",sans-serif;color:#c4512d;white-space:nowrap}
-.peek:nth-child(2){margin-right:40px}.peek:nth-child(3){margin-right:10px}
+.peek:nth-child(2){margin-right:36px}
 .credit{position:absolute;right:max(5vw,16px);top:84px;font-size:12px;color:rgba(255,255,255,.7)}
 </style>
 <header class="hero" id="top">
-  <div class="bgimg" data-speed="0.35"><img src="img/sidi-bou-said.webp" alt="Ruelle blanche et portes bleues de Sidi Bou Said au-dessus de la mer" fetchpriority="high"></div>
+  <div class="panoband"><div class="bgimg" data-speed="0.18"><img src="img/hero-medina.webp" alt="Ruelle blanchie à la chaux de la médina au coucher du soleil, portes bleues, bougainvillier et mer au loin" fetchpriority="high"></div>
+    <div class="wrap ptitle"><span class="kicker up" style="--d:0"><i></i>Disponibles aujourd'hui à Sousse</span>
+      <h1 class="up" style="--d:1">Le bon artisan, à deux pas de chez vous.</h1></div>
+    <div class="hfloat" data-speed="-0.08" id="peeks" aria-hidden="true"></div></div>
   <div class="wrap band hgrid" style="padding-block:0">
     <div>
-      <span class="kicker up" style="--d:0"><i></i>28 artisans autour de Sousse et Monastir</span>
-      <h1 class="up" style="--d:1">Le bon artisan, à deux pas de chez vous.</h1>
-      <p class="sub up" style="--d:2">Écrivez votre souci comme vous le diriez à un voisin, en français ou en darija. Même avec des fautes, Qrib comprend.</p>
-      <form class="ask up" style="--d:3" id="form" role="search">
+      <form class="ask up" style="--d:2" id="form" role="search">
         <label for="q">1. Votre souci</label>
         <div class="row"><input id="q" type="text" autocomplete="off" placeholder="Ex. : il y a de l'eau partout dans ma cuisine"></div>
         <label for="quartier">2. Votre quartier</label>
         <div class="row"><select id="quartier"></select><button class="go" type="submit">Trouver</button></div>
       </form>
-      <p class="hint up" style="--d:4">Essayez : <button type="button" id="hint" class="hintbtn"></button></p>
+      <p class="hint up" style="--d:3">Essayez : <button type="button" id="hint" class="hintbtn"></button></p>
     </div>
-    <div class="hfloat" data-speed="-0.12" id="peeks" aria-hidden="true"></div>
+    <div class="hside up" style="--d:4"><p class="sub">Écrivez votre souci comme vous le diriez à un voisin, en français ou en darija. Même avec des fautes, Qrib comprend.</p><div><b>28</b><span>artisans autour de Sousse et Monastir</span></div><div><b>16</b><span>métiers du quotidien</span></div></div>
   </div>
-  <span class="credit">Sidi Bou Said, Tunisie</span>
 </header>
 
 <style>
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px;margin-top:24px;perspective:900px}
-.tile{position:relative;border:0;padding:0;border-radius:22px;overflow:hidden;background:#000;color:#fff;cursor:pointer;aspect-ratio:3/4;text-align:left;transition:transform .35s var(--ease),box-shadow .35s;box-shadow:0 20px 40px -28px rgba(0,0,0,.8);animation:up .7s var(--ease) both;animation-delay:calc(var(--i) * 45ms)}
-.tile img,.tile svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;transition:transform .6s var(--ease)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:24px;perspective:1000px}
+.tile{position:relative;border:0;padding:0;border-radius:22px;overflow:hidden;background:#000;color:#fff;cursor:pointer;aspect-ratio:16/10;text-align:left;transition:transform .35s var(--ease),box-shadow .35s;box-shadow:0 20px 40px -28px rgba(0,0,0,.8);animation:up .7s var(--ease) both;animation-delay:calc(var(--i) * 45ms)}
+.tile img,.tile svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transition:transform .6s var(--ease)}
 
-.tile::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(0,0,0,.88) 0%,transparent 42%)}
+.tile::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(10,14,20,.85) 0%,rgba(10,14,20,.25) 45%,transparent 70%)}
 .tile .lbl{position:absolute;left:14px;right:14px;bottom:12px;z-index:2}
-.tile b{display:block;font:700 18px "Space Grotesk",sans-serif}
+.tile b{display:block;font:700 20px "Space Grotesk",sans-serif}
 .tile small{color:#d6dbe0;font-size:13px}
 .tile .ring{position:absolute;inset:0;border-radius:22px;border:1px solid rgba(255,255,255,.14);z-index:2;pointer-events:none;transition:border-color .35s}
 .tile:hover,.tile:focus-visible{box-shadow:0 24px 40px -24px rgba(0,0,0,.7)}
@@ -282,6 +291,21 @@ score      = sens × pertinence + distance × proximité + note × note</pre>
 </div></section>
 
 <style>
+.pano{position:relative;overflow:hidden;isolation:isolate;color:#fff;min-height:clamp(240px,30vw,400px);display:grid;align-items:end}
+.pano .bgimg{position:absolute;inset:-20% 0;z-index:-2;will-change:transform}
+.pano .bgimg img{width:100%;height:100%;object-fit:cover;object-position:50% 60%}
+.pano::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(12,18,26,.82) 0%,rgba(12,18,26,.2) 60%,transparent 100%)}
+.pano h2{max-width:20ch}
+.qlist{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.qlist span{border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 12px;font-size:14px;background:rgba(12,18,26,.35)}
+</style>
+<section class="band pano">
+  <div class="bgimg" data-speed="0.2"><img src="img/bande-sousse.webp" alt="Rue blanche aux portes bleues menant à une porte fortifiée en pierre, palmiers" loading="lazy"></div>
+  <div class="wrap"><h2>Sousse, Monastir et alentours.</h2>
+    <div class="qlist" id="qlist"></div></div>
+</section>
+
+<style>
 dialog{border:0;padding:0;border-radius:28px;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--card);color:var(--ink);box-shadow:0 40px 90px -30px rgba(6,20,60,.7)}
 dialog[open]{animation:pop .45s var(--ease)}
 @keyframes pop{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:none}}
@@ -327,7 +351,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
 <footer class="band"><div class="wrap">
   <span>Démo réalisée par Imane Alouani pour le test technique PFE-AI-06 de Matchy+. Prestataires, quartiers et notes : données fournies par le test. Noms des artisans : fictifs.</span>
-  <span>Photos : Sidi Bou Said, artisan dans une maison de la médina et portraits des métiers.</span>
+  <span>Images des rues et des métiers : générées par IA pour la démo.</span>
 </div></footer>
 
 <script src="data.js"></script>
