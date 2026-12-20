@@ -58,7 +58,7 @@
     P16: "Ines K.", P17: "Sonia L.", P18: "Hamza T.", P19: "Yassine F.", P20: "Oussama N.", P21: "Rania H.", P22: "Amel S.", P23: "Habib O.",
     P24: "Mehdi Z.", P25: "Chokri B.", P26: "Mariem J.", P27: "Aymen K.", P28: "Tarek M." };
   const initials = (id) => NAMES[id].split(" ").map((w) => w[0]).join("");
-  const avatar = (p) => `<span class="av" style="background:linear-gradient(135deg,${CAT[p.categorie][2]},${CAT[p.categorie][1]})" aria-hidden="true">${esc(initials(p.id))}</span>`;
+  const avatar = (p) => `<span class="av" style="background:var(--cobalt);color:var(--bg)" aria-hidden="true">${esc(initials(p.id))}</span>`;
   const HINTS = ["el klim ma tberredch", "ma voiture ne démarre plus", "nheb trisien bech ybadel prise", "j'ai perdu mes clés", "el frigo ma3adech ybarred", "nheb nejjar ya3melli placard"];
 
   function icon(cat) {
@@ -173,11 +173,11 @@
     const r0 = res.results[0];
     $("rtitle").textContent = `${r0.categorie} près de ${place()}`;
     $("rlead").textContent = `Classés du meilleur au moins bon : proches, bien notés et disponibles d'abord.`;
-    $("peeks").innerHTML = res.results.slice(0, 3).map((p, i) => `<div class="peek" style="--i:${i}">${CAT[p.categorie][0] === "electromenager" ? "" : `<img src="img/${CAT[p.categorie][0]}.webp" alt="">`}<div><b>${esc(NAMES[p.id])}</b><span>${esc(p.categorie)} · ${fr(p.dist)} km</span></div><em>${fr(p.note)} ★</em></div>`).join("");
+    $("peeks").innerHTML = res.results.slice(0, 3).map((p, i) => `<div class="peek" style="--i:${i}">${avatar(p)}<div><b>${esc(NAMES[p.id])}</b><span>${esc(p.categorie)} · ${fr(p.dist)} km</span></div><em>${fr(p.note)} ★</em></div>`).join("");
     list.innerHTML = res.results.map((p, i) => {
       const [slug] = CAT[p.categorie];
       return `<li class="res${i === 0 ? " top" : ""}" style="--i:${i}" id="r-${esc(p.id)}" data-open="${esc(p.id)}" tabindex="0" aria-label="Voir le profil de ${esc(NAMES[p.id])}">
-        <div class="ph" style="--c:${glow(p.categorie)}">${photo(p.categorie)}</div>
+        <div class="rank">${i + 1}</div>
         <div><div class="badges">${i === 0 ? '<span class="bdg best">Notre meilleur choix</span>' : ""}${p.disponible ? '<span class="bdg on">Disponible</span>' : '<span class="bdg off">Pas disponible en ce moment</span>'}</div>
         <div class="who">${avatar(p)}<h3>${esc(NAMES[p.id])}</h3></div>
         <p class="trade" style="color:var(--ink)">${esc(p.categorie)} · ${esc(p.quartier)}</p>
@@ -208,7 +208,6 @@
   function openProfile(id) {
     const p = state.last.results.find((r) => r.id === id); if (!p) return;
     const [slug] = CAT[p.categorie];
-    $("dTop").innerHTML = photo(p.categorie, false); $("dTop").style.setProperty("--c", glow(p.categorie));
     $("dAv").outerHTML = avatar(p).replace('class="av"', 'class="av" id="dAv"');
     $("dName").textContent = NAMES[p.id];
     $("dSub").textContent = `${p.categorie} · ${p.quartier} · ${fr(p.note)}/5`;
