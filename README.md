@@ -4,6 +4,17 @@ Imane Alouani · Master d'Excellence en Intelligence Artificielle, FS Ben M'Sik 
 
 Un client écrit son besoin (français, darija tunisienne en lettres latines, fautes, mélange) et le programme renvoie jusqu'à 5 prestataires pertinents, disponibles et proches, avec un score, la distance et une phrase d'explication générée par un LLM.
 
+## Sommaire
+
+| Partie | Où |
+|---|---|
+| Lancer le projet | [Lancer](#lancer) |
+| Fonctionnement et formule | [Comment ça marche](#comment-ça-marche), [Formule de score](#formule-de-score-et-pourquoi) |
+| Résultats et limites | [Résultats](#résultats), [3 limites](#3-limites) |
+| Partie LLM | [Partie B](#partie-b--explications-par-llm) |
+| Site web | [Site web](#site-web-démo-en-ligne) · en ligne : https://imanexalouani.github.io/matchy-pfe-ai-06/ |
+| **Guide détaillé** | [`guide/`](guide/README.md) : démarche, notions de base, code partie par partie, recettes de modification, préparation de l'entretien · [version PDF](guide/Guide_Matchy_PFE-AI-06.pdf) |
+
 ## Lancer
 
 ```bash
@@ -13,6 +24,7 @@ cp .env.example .env          # mettre sa clé (Groq gratuite), jamais commitée
 python match.py "il y a de l'eau partout dans ma cuisine" 35.836 10.596
 python evaluate.py data/requests.csv            # top-1 accuracy (A5)
 python -m pytest -q                             # 7 tests, LLM simulé, sans réseau
+python tools/check_parity.py                    # le site donne les mêmes résultats (Node.js)
 uvicorn api:app --reload                        # API : GET /match?texte=...&lat=...&lng=...
 ```
 
@@ -120,5 +132,9 @@ matching/
   explain.py        explications LLM + vérification anti-invention
 data/               providers.json, requests.csv
 tests/              tests unitaires + 28 demandes difficiles
+tools/
+  build_site_data.py  régénère docs/data.js depuis le lexique et les prestataires
+  check_parity.py     compare les classements du site et du Python (38 demandes)
 docs/               site web (index.html, app.js, engine.js, data.js, photos/)
+guide/              guide détaillé : démarche, code expliqué, recettes de modification
 ```

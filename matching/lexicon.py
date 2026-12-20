@@ -6,6 +6,9 @@ Chaque terme a un poids : 1.0 = le terme suffit à identifier le métier,
 Les accents sont retirés automatiquement au chargement.
 """
 
+# ======================================================================
+# 1. VOCABULAIRE PAR MÉTIER (ajouter un mot ou un métier ici)
+# ======================================================================
 LEXICON: dict[str, dict[str, float]] = {
     "Plomberie": {
         "plombier": 1, "plomberie": 1, "plomb": 0.6, "sabbek": 1, "sabbak": 1, "sbabek": 1,
@@ -109,6 +112,9 @@ LEXICON: dict[str, dict[str, float]] = {
     },
 }
 
+# ======================================================================
+# 2. BESOINS HORS CATALOGUE (déclenchent « aucun prestataire »)
+# ======================================================================
 # Besoins hors catalogue : si l'un de ces mots est présent et qu'aucune
 # catégorie n'est clairement visée, on répond "aucun prestataire".
 OUT_OF_SCOPE = {

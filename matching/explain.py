@@ -11,6 +11,9 @@ import re
 
 from . import llm
 
+# ======================================================================
+# 1. PROMPT ENVOYÉ AU LLM (ce qu'il a le droit de dire)
+# ======================================================================
 SYSTEM_PROMPT = (
     "Tu écris, pour chaque prestataire, UNE phrase courte en français (max 25 mots) qui "
     "explique au client pourquoi il lui est proposé. Utilise UNIQUEMENT les faits fournis "
@@ -21,11 +24,17 @@ SYSTEM_PROMPT = (
     'Réponds en JSON : {"explications": [{"id": "...", "phrase": "..."}]}.'
 )
 
+# ======================================================================
+# 2. GARDE-FOUS : mots interdits
+# ======================================================================
 # Mots qui trahissent une information inventée.
 FORBIDDEN = ("prix", "tarif", "dinar", " dt", "€", "ans d", "expérience", "garanti",
              "avis", "diplôm", "certifi", "minutes", "heures")
 
 
+# ======================================================================
+# 3. FAITS ET PHRASE DE SECOURS (sans LLM, zéro invention)
+# ======================================================================
 def fr_number(x: float) -> str:
     """4.9 -> '4,9'."""
     return f"{x:.1f}".replace(".", ",")
@@ -50,6 +59,9 @@ def template(p: dict) -> str:
     return f"{where}, {speciality}, noté {fr_number(p['note'])}/5{status}."
 
 
+# ======================================================================
+# 4. VÉRIFICATION : la phrase du LLM est-elle fidèle aux faits ?
+# ======================================================================
 def is_grounded(sentence: str, fact: dict) -> bool:
     """Vrai si la phrase ne contient que des chiffres et infos présents dans les faits."""
     allowed_text = " ".join(str(v) for v in fact.values()) + " 5"  # "/5" de la note
@@ -65,6 +77,9 @@ def is_grounded(sentence: str, fact: dict) -> bool:
     return 0 < len(sentence.split()) <= 35
 
 
+# ======================================================================
+# 5. POINT D'ENTRÉE : une phrase par prestataire
+# ======================================================================
 def explain(results: list[dict], use_llm: bool = True) -> list[str]:
     """Une phrase par prestataire, dans le même ordre que results."""
     if not results:

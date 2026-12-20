@@ -6,6 +6,9 @@ Les chiffres sont gardés car en darija latine ils remplacent des lettres
 import re
 import unicodedata
 
+# ======================================================================
+# 1. MOTS IGNORÉS (stopwords français + darija)
+# ======================================================================
 # Mots trop fréquents pour aider au matching (français + darija).
 STOPWORDS = {
     "je", "j", "tu", "il", "elle", "on", "nous", "vous", "ils", "mon", "ma", "mes",
@@ -19,6 +22,9 @@ STOPWORDS = {
 }
 
 
+# ======================================================================
+# 2. NETTOYAGE DU TEXTE
+# ======================================================================
 def strip_accents(text: str) -> str:
     """'Électricité' -> 'Electricite'."""
     decomposed = unicodedata.normalize("NFD", text)

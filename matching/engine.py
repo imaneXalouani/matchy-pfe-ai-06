@@ -18,6 +18,9 @@ from .normalize import normalize, tokens
 
 DATA = Path(__file__).resolve().parent.parent / "data" / "providers.json"
 
+# ======================================================================
+# RÉGLAGES : tout ce qu'on peut changer facilement (poids, seuils, pénalité)
+# ======================================================================
 # Poids de la formule finale (somme = 1).
 W_RELEVANCE, W_DISTANCE, W_RATING = 0.60, 0.25, 0.15
 DISTANCE_SCALE_KM = 8.0   # à 8 km le score distance vaut 0.37, à 2 km 0.78
@@ -30,6 +33,9 @@ UNAVAILABLE_PENALTY = 0.7
 LEX = {cat: {normalize(term): w for term, w in terms.items()} for cat, terms in LEXICON.items()}
 
 
+# ======================================================================
+# 1. OUTILS : chargement des données, distance GPS, combinaison d'indices
+# ======================================================================
 def load_providers(path: Path = DATA) -> list[dict]:
     with open(path, encoding="utf-8") as f:
         return json.load(f)
@@ -53,6 +59,9 @@ def noisy_or(scores: list[float]) -> float:
     return 1 - result
 
 
+# ======================================================================
+# 2. COMPRENDRE LA DEMANDE : quel métier le client cherche-t-il ?
+# ======================================================================
 def term_match(term: str, text: str, words: list[str]) -> float:
     """Force (0-1) avec laquelle un terme du lexique apparaît dans la demande."""
     if " " in term:  # expression de plusieurs mots : recherche exacte
@@ -87,6 +96,9 @@ def description_score(provider: dict, words: list[str]) -> float:
     return noisy_or(hits)
 
 
+# ======================================================================
+# 3. RENFORT LLM : seulement quand la demande reste floue
+# ======================================================================
 def llm_category(raw_text: str) -> tuple[str | None, float]:
     """Demande au LLM la catégorie d'une demande floue. Renvoie (catégorie ou None, confiance)."""
     system = (
@@ -108,6 +120,9 @@ def llm_category(raw_text: str) -> tuple[str | None, float]:
     return cat, min(max(conf, 0.0), 1.0)
 
 
+# ======================================================================
+# 4. DÉCISION : une catégorie claire, ou « aucun prestataire »
+# ======================================================================
 def understand(raw_text: str, use_llm: bool) -> tuple[dict[str, float], bool]:
     """Scores des catégories + booléen 'aucun prestataire ne convient'."""
     text = normalize(raw_text)
@@ -125,6 +140,9 @@ def understand(raw_text: str, use_llm: bool) -> tuple[dict[str, float], bool]:
     return scores, no_match
 
 
+# ======================================================================
+# 5. CLASSEMENT : score final, tri, règle « indisponible jamais n°1 »
+# ======================================================================
 def match(text: str, lat: float, lng: float, top_k: int = 5, use_llm: bool = True,
           providers: list[dict] | None = None) -> dict:
     """A1 : renvoie jusqu'à top_k prestataires pertinents, avec score et distance."""

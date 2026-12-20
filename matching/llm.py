@@ -14,6 +14,9 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
+# ======================================================================
+# 1. FOURNISSEURS : adresse de l'API et modèle par défaut
+# ======================================================================
 PROVIDERS = {
     "groq": ("https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile"),
     "gemini": (
@@ -27,6 +30,9 @@ PROVIDERS = {
 LAST_CALL = {"seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0}
 
 
+# ======================================================================
+# 2. APPEL : envoi du message, réponse JSON, mesure du coût
+# ======================================================================
 def is_configured() -> bool:
     provider = os.getenv("LLM_PROVIDER", "").lower()
     if provider == "ollama":
