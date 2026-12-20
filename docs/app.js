@@ -249,7 +249,45 @@
   const B = { lat0: 35.715, lat1: 35.905, lng0: 10.515, lng1: 10.83 };
   const X = (lng) => 24 + ((lng - B.lng0) / (B.lng1 - B.lng0)) * 512;
   const Y = (lat) => 396 - ((lat - B.lat0) / (B.lat1 - B.lat0)) * 372;
+  // ---- vraie carte (OpenStreetMap via Leaflet). Si les fonds de carte ne chargent pas, la carte simple reste.
+  const LM = { map: null, layer: null, ready: false, byId: {} };
+  function initLeaflet() {
+    if (!window.L) return;
+    const dark = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light" || document.documentElement.dataset.theme === "dark";
+    LM.map = L.map("lmap", { zoomControl: true, scrollWheelZoom: false, attributionControl: true }).setView([state.lat, state.lng], 12);
+    const tiles = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? "dark_all" : "rastertiles/voyager"}/{z}/{x}/{y}{r}.png`, {
+      maxZoom: 19, subdomains: "abcd", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    }).addTo(LM.map);
+    $("lmap").hidden = false; // la carte doit être visible pour charger ses tuiles
+    LM.map.invalidateSize();
+    let loaded = false;
+    tiles.once("tileload", () => { loaded = true; LM.ready = true; $("map").style.display = "none"; renderMap(state.last); });
+    setTimeout(() => { if (!loaded) { $("lmap").hidden = true; LM.map.remove(); LM.map = null; } }, 6000);
+    LM.map.on("click", (e) => { state.lat = e.latlng.lat; state.lng = e.latlng.lng; $("quartier").value = "carte"; state.focus = null; run(); });
+    LM.layer = L.layerGroup().addTo(LM.map);
+  }
+  function renderLeaflet(res) {
+    const css = getComputedStyle(document.documentElement);
+    const blue = css.getPropertyValue("--cobalt").trim() || "#1b5fa8", coral = css.getPropertyValue("--coral").trim() || "#c4512d";
+    LM.layer.clearLayers(); LM.byId = {};
+    const chosen = new Set((res?.results || []).map((r) => r.id));
+    const pts = [[state.lat, state.lng]];
+    for (const p of PROVIDERS) {
+      const on = chosen.has(p.id);
+      const d = ENGINE.haversineKm(state.lat, state.lng, p.lat, p.lng);
+      const m = L.circleMarker([p.lat, p.lng], { radius: on ? 9 : 5, color: "#fff", weight: 2, fillColor: on ? blue : "#8a96a3", fillOpacity: 1 })
+        .bindPopup(`<b>${esc(NAMES[p.id])}</b><br>${esc(p.categorie)} · ${esc(p.quartier)}<br>${fr(d)} km · ${fr(p.note)}/5${p.disponible ? "" : "<br>Pas disponible en ce moment"}`)
+        .addTo(LM.layer);
+      LM.byId[p.id] = m;
+      if (on) { pts.push([p.lat, p.lng]); L.polyline([[state.lat, state.lng], [p.lat, p.lng]], { color: blue, weight: 2, dashArray: "5 7", opacity: .8 }).addTo(LM.layer); }
+    }
+    L.circleMarker([state.lat, state.lng], { radius: 10, color: "#fff", weight: 3, fillColor: coral, fillOpacity: 1 }).bindPopup("Vous êtes ici").addTo(LM.layer);
+    if (state.focus && LM.byId[state.focus]) { LM.map.setView(LM.byId[state.focus].getLatLng(), 14); LM.byId[state.focus].openPopup(); }
+    else LM.map.fitBounds(L.latLngBounds(pts).pad(0.25), { maxZoom: 14 });
+  }
+
   function renderMap(res) {
+    if (LM.ready && LM.map) { renderLeaflet(res); return; }
     const chosen = new Set((res?.results || []).map((r) => r.id));
     const kmPx = X(B.lng0 + 5 / (111.32 * Math.cos(35.8 * Math.PI / 180))) - X(B.lng0);
     let s = `<rect width="560" height="420" fill="var(--bg2)"/>`;
@@ -333,6 +371,7 @@
   // ---- démarrage : un exemple déjà lancé
   $("qlist").innerHTML = QUARTIERS.map(([n]) => `<span>${esc(n)}</span>`).join("");
   syncOutputs(); drawTiles(); showHint(); setQuartier("Sahloul"); onScroll();
+  try { initLeaflet(); } catch { /* carte simple */ }
   $("q").value = "il y a de l'eau partout dans ma cuisine";
   run();
   runEval(SET_A, "les 10 exemples fournis");

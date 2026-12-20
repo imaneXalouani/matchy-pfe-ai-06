@@ -6,6 +6,7 @@
 <title>Qrib matching demo</title>
 <meta name="claude:search" content="Site de recherche d'artisans à domicile autour de Sousse et Monastir. On écrit son souci en français ou en darija ou on touche la carte d'un métier, on choisit son quartier, et la page propose les prestataires les plus proches et les mieux notés, avec une carte et une fiche détaillée. Grande photo de Sidi Bou Said en parallaxe, cartes de métiers en studio sombre avec photos d'artisans, verre bleu cobalt et mode expert pour régler le moteur.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 3C18 3 8 13.6 8 27c0 17 24 34 24 34s24-17 24-34C56 13.6 46 3 32 3z' fill='%231b5fa8'/%3E%3Cpath d='M22 42V27a10 10 0 0 1 20 0v15z' fill='%23fff'/%3E%3Cpath d='M26 42V28a6 6 0 0 1 12 0v14z' fill='%23164f8d'/%3E%3Ccircle cx='35' cy='35' r='1.8' fill='%23c4512d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
 <style>
@@ -169,6 +170,10 @@ nav.solid .expert{background:var(--card);color:var(--ink);border-color:var(--lin
 .mapcard{padding:14px;position:sticky;top:88px}
 .mapcard h3{font-size:19px;margin:4px 6px 10px}
 #map{width:100%;height:auto;display:block;border-radius:16px;cursor:crosshair}
+#lmap{height:440px;border-radius:16px;z-index:1;cursor:crosshair}
+#lmap .leaflet-popup-content{font:14px/1.4 Inter,sans-serif}
+#lmap .leaflet-popup-content b{font-family:"Space Grotesk",sans-serif;font-size:15px}
+@media(max-width:560px){#lmap{height:340px}}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);padding:10px 6px 2px}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .cap{font-size:13px;color:var(--mute);margin:8px 6px 0}
@@ -181,6 +186,7 @@ nav.solid .expert{background:var(--card);color:var(--ink);border-color:var(--lin
   <div class="rgrid">
     <div aria-live="polite"><div id="none" hidden></div><ol id="results"></ol><p class="demo" id="demoNote">Noms des artisans fictifs pour la démo. Métiers, quartiers, positions et notes : données du test Matchy+. </p></div>
     <aside class="glass mapcard"><h3>Sur la carte</h3>
+      <div id="lmap" hidden aria-label="Carte interactive des prestataires"></div>
       <svg id="map" viewBox="0 0 560 420" role="img" aria-label="Carte des prestataires et de votre position"></svg>
       <div class="legend"><span><i style="background:var(--coral)"></i>Vous</span><span><i style="background:var(--cobalt)"></i>Proposés</span><span><i style="background:#9eb0d4"></i>Autres</span></div>
       <p class="cap">Touchez la carte pour changer votre position.</p>
@@ -354,6 +360,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <span>Images des rues et des métiers : générées par IA pour la démo.</span>
 </div></footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="data.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
