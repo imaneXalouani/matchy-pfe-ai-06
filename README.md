@@ -104,7 +104,7 @@ Le dossier `docs/` est un site statique complet : recherche en français ou en d
 
 * **Mise en ligne** : GitHub, Settings, Pages, branche `main`, dossier `/docs`. Le site est alors en ligne à `https://<compte>.github.io/<depot>/`.
 * **Explications rédigées par le LLM** : déployer `api.py` (Render, Railway…) avec `LLM_PROVIDER` et `LLM_API_KEY`, puis mettre son adresse dans `API_URL` en haut de `docs/app.js`. La clé reste sur le serveur, jamais dans le navigateur.
-* **Photos** : déposer des photos libres de droits dans `docs/photos/` (`hero.jpg` pour le grand visuel, puis `plomberie.jpg`, `electricite.jpg`, `climatisation.jpg`, `menuiserie.jpg`, `peinture.jpg`, `menage.jpg`, `cours.jpg`, `mecanique.jpg`, `photographie.jpg`, `coiffure.jpg`, `jardinage.jpg`, `serrurerie.jpg`, `demenagement.jpg`, `garde-enfants.jpg`, `informatique.jpg`, `electromenager.jpg`). Sans photo, une illustration s'affiche à la place.
+* **Photos** : dans `docs/img/` (Sidi Bou Said en ouverture, artisan à la médina, un portrait par métier).
 
 ## Structure
 

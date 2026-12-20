@@ -1,4 +1,0 @@
-Déposer ici des photos libres de droits (Unsplash, Pexels), en .jpg :
-hero.jpg (rue de Tunisie pour le grand visuel)
-plomberie.jpg, electricite.jpg, climatisation.jpg, menuiserie.jpg, peinture.jpg, menage.jpg, cours.jpg, mecanique.jpg, photographie.jpg, coiffure.jpg, jardinage.jpg, serrurerie.jpg, demenagement.jpg, garde-enfants.jpg, informatique.jpg, electromenager.jpg
-Sans photo, une illustration s affiche.

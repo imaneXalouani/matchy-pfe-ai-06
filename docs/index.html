@@ -4,196 +4,171 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Qrib matching demo</title>
-<meta name="claude:search" content="Site de recherche d'artisans à domicile autour de Sousse et Monastir. On écrit son souci en français ou en darija ou on touche une tuile de métier, on choisit son quartier, et la page propose les prestataires les plus proches et les mieux notés, avec une carte. Style futuriste en verre bleu cobalt, avec une rue de médina tunisienne illustrée et un mode expert pour régler le moteur.">
+<meta name="claude:search" content="Site de recherche d'artisans à domicile autour de Sousse et Monastir. On écrit son souci en français ou en darija ou on touche la carte d'un métier, on choisit son quartier, et la page propose les prestataires les plus proches et les mieux notés, avec une carte et une fiche détaillée. Grande photo de Sidi Bou Said en parallaxe, cartes de métiers en studio sombre avec photos d'artisans, verre bleu cobalt et mode expert pour régler le moteur.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233fb8ff'/%3E%3Cstop offset='1' stop-color='%231240ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M32 3C18 3 8 13.6 8 27c0 17 24 34 24 34s24-17 24-34C56 13.6 46 3 32 3z' fill='url(%23g)'/%3E%3Cpath d='M22 42V27a10 10 0 0 1 20 0v15z' fill='%23fff'/%3E%3Cpath d='M26 42V28a6 6 0 0 1 12 0v14z' fill='%231240ff'/%3E%3Ccircle cx='35' cy='35' r='1.8' fill='%23ff5a3c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f8ff,#060d1d);--bg2:light-dark(#e6efff,#0b1630);--glass:light-dark(rgba(255,255,255,.72),rgba(18,32,64,.62));--card:light-dark(#ffffff,#0f1d3a);--ink:light-dark(#071433,#eaf1ff);--mute:light-dark(#4a5a7a,#9eb0d4);--line:light-dark(rgba(18,64,255,.14),rgba(140,170,255,.18));--cobalt:light-dark(#1240ff,#5b7cff);--sky:#3fb8ff;--coral:#ff5a3c;--green:#11a866;--s1:light-dark(#7cc8ff,#0b1a45);--s2:light-dark(#dff1ff,#26407e);--sun:light-dark(#fff6d8,#e9eefc);--win:light-dark(#1240ff,#ffcf5a);--wall1:light-dark(#ffffff,#c9d3ea);--wall2:light-dark(#e7edf6,#8e9cc0);--road1:light-dark(#e9dcc6,#5c5a6e);--road2:light-dark(#cdb895,#3e3d52);--stars:light-dark(0,1);--seaA:light-dark(#1f7fe0,#0d2a6b);--seaB:light-dark(#5bb6ff,#1d4aa0)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f7ff,#050b18);--bg2:light-dark(#e4edff,#0b1630);--glass:light-dark(rgba(255,255,255,.74),rgba(14,26,56,.66));--card:light-dark(#ffffff,#0d1a36);--ink:light-dark(#071433,#eaf1ff);--mute:light-dark(#4a5a7a,#9eb0d4);--line:light-dark(rgba(18,64,255,.14),rgba(140,170,255,.18));--cobalt:light-dark(#1240ff,#5b7cff);--sky:#3fb8ff;--coral:#ff5a3c;--green:#11a866;--ease:cubic-bezier(.2,.8,.2,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:76px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,h4{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
-h2{font-size:clamp(28px,3.6vw,42px)}
-button,input,select{font:inherit;color:inherit}
+h2{font-size:clamp(30px,3.8vw,46px);letter-spacing:-.02em}
+img{max-width:100%;display:block}
+button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--coral);outline-offset:3px}
-.band{padding-block:clamp(32px,5vw,72px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
 .lead{color:var(--mute);max-width:60ch}
 .glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--line);border-radius:24px;box-shadow:0 30px 60px -36px rgba(18,64,255,.55)}
+.up{animation:up .8s var(--ease) both;animation-delay:calc(var(--d,0) * 90ms)}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 
 <style>
-nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+nav{position:fixed;inset:0 0 auto;z-index:30;transition:background .4s,border-color .4s;border-bottom:1px solid transparent}
+nav.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom-color:var(--line)}
 nav .in{display:flex;align-items:center;gap:16px;padding:12px max(5vw,16px)}
-.logo{display:flex;align-items:center;gap:10px;font:700 24px "Space Grotesk",sans-serif;text-decoration:none;color:var(--ink)}
-.logo svg{width:36px;height:36px}
+.logo{display:flex;align-items:center;gap:10px;font:700 25px "Space Grotesk",sans-serif;text-decoration:none;color:#fff;letter-spacing:-.02em;transition:color .4s}
+nav.solid .logo{color:var(--ink)}
+.logo svg{width:40px;height:40px;filter:drop-shadow(0 6px 14px rgba(18,64,255,.45))}
 nav .sp{margin-left:auto}
-.expert{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px;background:var(--card);cursor:pointer;min-height:44px;font-size:15px;font-weight:500}
-.expert i{width:40px;height:24px;border-radius:12px;background:var(--bg2);position:relative;transition:background .2s}
-.expert i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .2s}
+.navlinks{display:flex;gap:22px}
+.navlinks a{color:rgba(255,255,255,.85);text-decoration:none;font-weight:500;font-size:15px;transition:color .4s}
+nav.solid .navlinks a{color:var(--mute)}
+@media(max-width:720px){.navlinks{display:none}}
+.expert{display:flex;align-items:center;gap:10px;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 8px 6px 14px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer;min-height:44px;font-size:15px;font-weight:500;transition:background .4s,color .4s,border-color .4s}
+nav.solid .expert{background:var(--card);color:var(--ink);border-color:var(--line)}
+.expert i{width:40px;height:24px;border-radius:12px;background:rgba(0,0,0,.25);position:relative;transition:background .25s}
+.expert i::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .25s var(--ease)}
 .expert[aria-pressed=true] i{background:var(--cobalt)}.expert[aria-pressed=true] i::after{left:19px}
 </style>
-<nav><div class="in">
-  <a class="logo" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fb8ff"/><stop offset="1" stop-color="#1240ff"/></linearGradient></defs><path d="M20 3c-7.2 0-13 5.6-13 12.6C7 25 20 37 20 37s13-12 13-21.4C33 8.6 27.2 3 20 3z" fill="url(#lg)"/><circle cx="20" cy="15.5" r="5.5" fill="#fff"/><circle cx="20" cy="15.5" r="2.4" fill="#ff5a3c"/></svg>Qrib</a>
+<nav id="nav"><div class="in">
+  <a class="logo" href="#top" aria-label="Qrib, accueil"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fb8ff"/><stop offset="1" stop-color="#1240ff"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b5bff"/><stop offset="1" stop-color="#0a2fb8"/></linearGradient></defs><path d="M32 3C18 3 8 13.6 8 27c0 17 24 34 24 34s24-17 24-34C56 13.6 46 3 32 3z" fill="url(#lg)"/><path d="M32 3C18 3 8 13.6 8 27c0 3 .8 6 2 9 4-16 14-26 22-26s18 10 22 26c1.2-3 2-6 2-9C56 13.6 46 3 32 3z" fill="#fff" opacity=".16"/><path d="M21 43V27.5a11 11 0 0 1 22 0V43z" fill="#fff"/><path d="M25 43V28.5a7 7 0 0 1 14 0V43z" fill="url(#lg2)"/><path d="M28 31h8M28 35h8M28 39h8" stroke="#5b7cff" stroke-width="1.2" opacity=".7"/><circle cx="35.5" cy="36" r="2" fill="#ff5a3c"/></svg>Qrib</a>
   <span class="sp"></span>
+  <div class="navlinks"><a href="#metiers">Métiers</a><a href="#trouver">Résultats</a><a href="#confiance">Comment ça marche</a></div>
   <button class="expert" id="expertBtn" type="button" aria-pressed="false">Mode expert <i></i></button>
 </div></nav>
 
 <style>
-.hero{position:relative;overflow:hidden;background:radial-gradient(120% 90% at 85% 0%,light-dark(#cfe0ff,#13265a) 0%,transparent 60%),var(--bg)}
-.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,48px);align-items:center}
-@media(max-width:920px){.hgrid{grid-template-columns:minmax(0,1fr)}.scene{order:-1}}
-.hero h1{font-size:clamp(38px,5.2vw,62px);letter-spacing:-.02em}
-.hero .sub{color:var(--mute);margin:16px 0 24px;max-width:46ch;font-size:18px}
-.ask{padding:10px;display:grid;gap:10px}
-.ask label{font-weight:600;font-size:15px;padding:4px 8px 0;color:var(--mute)}
+.hero{position:relative;min-height:min(92vh,860px);display:grid;align-items:end;overflow:hidden;color:#fff;isolation:isolate;padding-top:110px}
+.hero .bgimg{position:absolute;inset:-12% 0 -12% 0;z-index:-2;will-change:transform}
+.hero .bgimg img{width:100%;height:100%;object-fit:cover;object-position:60% 50%}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,rgba(4,12,34,.86) 0%,rgba(4,12,34,.6) 42%,rgba(4,12,34,.06) 75%),linear-gradient(0deg,var(--bg) 0%,transparent 22%)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:32px;align-items:end;padding-bottom:clamp(36px,6vw,80px)}
+@media(max-width:920px){.hgrid{grid-template-columns:minmax(0,1fr)}.hfloat{display:none}}
+.kicker{display:inline-flex;gap:8px;align-items:center;font-size:14px;font-weight:600;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:6px 12px;border-radius:999px;backdrop-filter:blur(8px)}
+.kicker i{width:8px;height:8px;border-radius:50%;background:#3ddc84;box-shadow:0 0 0 4px rgba(61,220,132,.25)}
+.hero h1{font-size:clamp(40px,5.6vw,68px);letter-spacing:-.03em;margin:18px 0 14px;max-width:14ch}
+.hero .sub{color:#d7e4ff;max-width:46ch;font-size:18px;margin:0 0 24px}
+.ask{padding:12px;display:grid;gap:10px;background:rgba(255,255,255,.95);color:#071433;border-radius:24px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);max-width:640px}
+:root[data-theme=dark] .ask{background:rgba(13,26,54,.92);color:var(--ink)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .ask{background:rgba(13,26,54,.92);color:var(--ink)}}
+.ask label{font-weight:600;font-size:14px;padding:2px 8px 0;opacity:.7}
 .ask .row{display:flex;gap:10px;flex-wrap:wrap}
-.ask input{flex:1 1 240px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;font-size:18px;min-height:58px}
-.ask select{flex:1 1 180px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:0 14px;font-size:17px;min-height:58px}
-.go{border:0;border-radius:16px;background:linear-gradient(135deg,var(--sky),var(--cobalt));color:#fff;font:700 18px "Space Grotesk",sans-serif;padding:0 26px;min-height:58px;cursor:pointer;box-shadow:0 12px 30px -12px var(--cobalt);flex:0 0 auto}
-.go:hover{filter:brightness(1.08)}
-.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
-@media(max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.tile{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:var(--card);border-radius:16px;padding:10px 12px;min-height:56px;cursor:pointer;text-align:left;font-weight:600;font-size:15px;transition:transform .15s,border-color .15s}
-.tile:hover{transform:translateY(-2px);border-color:var(--cobalt)}
-.tile svg{width:34px;height:34px;flex:none;border-radius:10px}
-.scene{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:5/4;box-shadow:0 40px 80px -40px rgba(18,64,255,.6);border:1px solid var(--line)}
-.scene svg,.scene img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.hud{position:absolute;left:16px;right:16px;bottom:16px;padding:14px 16px;display:flex;gap:12px;align-items:center}
-.hud b{font:700 28px "Space Grotesk",sans-serif;color:var(--cobalt)}
-.hud span{font-size:15px;color:var(--mute)}
-.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
-@keyframes pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}
-.scan{animation:scan 5s linear infinite}
-@keyframes scan{0%{transform:translateY(-40px)}100%{transform:translateY(460px)}}
-.cap{font-size:13px;color:var(--mute);margin-top:8px}
-.hint{margin:14px 4px 0;color:var(--mute);font-size:15px}
-.hintbtn{border:0;background:none;color:var(--cobalt);font-weight:600;cursor:pointer;padding:6px 2px;min-height:44px;text-decoration:underline dotted;text-underline-offset:4px;font-size:15px}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(24px,4vw,40px)}
-@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.stat{padding:16px 18px}
-.stat b{display:block;font:700 34px/1 "Space Grotesk",sans-serif;background:linear-gradient(135deg,var(--sky),var(--cobalt));-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat span{color:var(--mute);font-size:15px}
+.ask input,.ask select{border:1px solid rgba(91,124,255,.25);background:rgba(18,64,255,.05);border-radius:16px;padding:14px 16px;font-size:18px;min-height:58px;color:inherit}
+.ask input{flex:1 1 260px}.ask select{flex:1 1 180px;font-size:17px}
+.go{border:0;border-radius:16px;background:linear-gradient(135deg,var(--sky),#1240ff);color:#fff;font:700 18px "Space Grotesk",sans-serif;padding:0 28px;min-height:58px;cursor:pointer;box-shadow:0 14px 30px -12px #1240ff;flex:0 0 auto;transition:transform .2s var(--ease),filter .2s}
+.go:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.hint{margin:14px 4px 0;color:#d7e4ff;font-size:15px}
+.hintbtn{border:0;background:none;color:#fff;font-weight:600;cursor:pointer;padding:6px 2px;min-height:44px;text-decoration:underline dotted;text-underline-offset:4px;font-size:15px}
+.hfloat{display:grid;gap:12px;justify-items:end;will-change:transform}
+.peek{display:flex;gap:12px;align-items:center;padding:10px 14px 10px 10px;border-radius:20px;background:rgba(10,20,46,.55);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);width:min(340px,100%);box-shadow:0 24px 50px -24px rgba(0,0,0,.7);animation:up .8s var(--ease) both;animation-delay:calc(400ms + var(--i) * 120ms)}
+.peek img{width:58px;height:58px;object-fit:cover;object-position:50% 18%;border-radius:14px;background:#000}
+.peek b{display:block;font:700 16px "Space Grotesk",sans-serif}
+.peek span{font-size:14px;color:#c9d8f7}
+.peek em{margin-left:auto;font-style:normal;font:700 20px "Space Grotesk",sans-serif;color:#8fd3ff;white-space:nowrap}
+.peek:nth-child(2){margin-right:40px}.peek:nth-child(3){margin-right:10px}
+.credit{position:absolute;right:max(5vw,16px);top:84px;font-size:12px;color:rgba(255,255,255,.7)}
 </style>
-<header class="band hero" id="top"><div class="wrap hgrid">
-  <div>
-    <h1>Un souci à la maison ? On trouve l'artisan le plus proche.</h1>
-    <p class="sub">Écrivez comme vous parlez, en français ou en darija. Même avec des fautes, Qrib comprend.</p>
-    <form class="ask glass" id="form" role="search">
-      <label for="q">1. Votre souci</label>
-      <div class="row"><input id="q" type="text" autocomplete="off" placeholder="Ex. : il y a de l'eau partout dans ma cuisine"></div>
-      <label for="quartier">2. Votre quartier</label>
-      <div class="row"><select id="quartier"></select><button class="go" type="submit">Trouver</button></div>
-    </form>
-    <p class="hint">Essayez : <button type="button" id="hint" class="hintbtn"></button></p>
-    <div class="tiles" id="tiles" aria-label="Ou touchez un métier"></div>
+<header class="hero" id="top">
+  <div class="bgimg" data-speed="0.35"><img src="img/sidi-bou-said.webp" alt="Ruelle blanche et portes bleues de Sidi Bou Said au-dessus de la mer" fetchpriority="high"></div>
+  <div class="wrap band hgrid" style="padding-block:0">
+    <div>
+      <span class="kicker up" style="--d:0"><i></i>28 artisans autour de Sousse et Monastir</span>
+      <h1 class="up" style="--d:1">Le bon artisan, à deux pas de chez vous.</h1>
+      <p class="sub up" style="--d:2">Écrivez votre souci comme vous le diriez à un voisin, en français ou en darija. Même avec des fautes, Qrib comprend.</p>
+      <form class="ask up" style="--d:3" id="form" role="search">
+        <label for="q">1. Votre souci</label>
+        <div class="row"><input id="q" type="text" autocomplete="off" placeholder="Ex. : il y a de l'eau partout dans ma cuisine"></div>
+        <label for="quartier">2. Votre quartier</label>
+        <div class="row"><select id="quartier"></select><button class="go" type="submit">Trouver</button></div>
+      </form>
+      <p class="hint up" style="--d:4">Essayez : <button type="button" id="hint" class="hintbtn"></button></p>
+    </div>
+    <div class="hfloat" data-speed="-0.12" id="peeks" aria-hidden="true"></div>
   </div>
-  <div class="scene" id="scene">
-    <svg viewBox="0 0 500 400" aria-label="Rue de médina tunisienne illustrée, maisons blanches et portes bleues" role="img">
-      <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient>
-        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--seaA)"/><stop offset="1" style="stop-color:var(--seaB)"/></linearGradient>
-        <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--road1)"/><stop offset="1" style="stop-color:var(--road2)"/></linearGradient>
-        <linearGradient id="wallL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--wall1)"/><stop offset="1" style="stop-color:var(--wall2)"/></linearGradient>
-        <linearGradient id="wallR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" style="stop-color:var(--wall1)"/><stop offset="1" style="stop-color:var(--wall2)"/></linearGradient>
-        <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb8ff" stop-opacity="0"/><stop offset=".5" stop-color="#3fb8ff" stop-opacity=".35"/><stop offset="1" stop-color="#3fb8ff" stop-opacity="0"/></linearGradient>
-      </defs>
-      <rect width="500" height="400" fill="url(#sky)"/>
-      <g style="opacity:var(--stars)" fill="#fff"><circle cx="60" cy="40" r="1.6"/><circle cx="140" cy="70" r="1.2"/><circle cx="220" cy="30" r="1.8"/><circle cx="300" cy="60" r="1.2"/><circle cx="470" cy="40" r="1.5"/><circle cx="350" cy="25" r="1"/><circle cx="100" cy="100" r="1"/></g>
-      <circle cx="400" cy="70" r="34" style="fill:var(--sun)"/><circle cx="400" cy="70" r="52" style="fill:var(--sun)" opacity=".18"/>
-      <path d="M0 150 Q60 128 120 140 Q170 118 220 142 Q280 124 330 140 Q400 120 500 146 V150 H0Z" fill="#9fb4d8" opacity=".5"/>
-      <rect y="150" width="500" height="40" fill="url(#sea)"/>
-      <path d="M0 158h500" stroke="#bfe3ff" stroke-width="2" opacity=".6"/>
-      <path d="M180 190 L320 190 L420 400 L80 400Z" fill="url(#road)"/>
-      <path d="M250 190v210" stroke="#bea781" stroke-width="2" stroke-dasharray="4 10" opacity=".7"/>
-      <path d="M110 300h280M140 240h220M160 210h180M95 350h310" stroke="#b9a37e" stroke-width="1.5" opacity=".45"/>
-      <!-- maisons gauche -->
-      <path d="M0 110 L180 150 L180 300 L0 400Z" fill="url(#wallL)"/>
-      <path d="M0 110 L180 150 L180 160 L0 124Z" fill="#cfd9e8"/>
-      <path d="M40 330 L40 230 Q62 200 84 236 L84 318Z" fill="#1240ff"/>
-      <path d="M46 326 L46 236 Q62 214 78 240 L78 316Z" fill="none" stroke="#7aa0ff" stroke-width="2"/>
-      <circle cx="72" cy="282" r="3" fill="#ffd166"/>
-      <path d="M118 210 L118 176 Q132 160 146 180 L146 216Z" style="fill:var(--win)"/>
-      <path d="M118 196h28M132 170v44" stroke="#7aa0ff" stroke-width="1.5"/>
-      <path d="M112 216h40l-4 8h-32z" fill="#0c2fb8"/>
-      <circle cx="120" cy="150" r="20" fill="#e0378b"/><circle cx="140" cy="146" r="15" fill="#ff5fa8"/><circle cx="104" cy="158" r="14" fill="#c4246f"/><circle cx="130" cy="164" r="12" fill="#ff7bb8"/>
-      <path d="M130 170 Q126 230 132 300" stroke="#5b7a3a" stroke-width="3" fill="none"/>
-      <!-- maisons droite -->
-      <path d="M500 90 L320 148 L320 300 L500 400Z" fill="url(#wallR)"/>
-      <path d="M500 90 L320 148 L320 158 L500 104Z" fill="#c4cfe0"/>
-      <path d="M390 340 L390 232 Q418 196 446 236 L446 326Z" fill="#0f8ad6"/>
-      <path d="M398 334 L398 238 Q418 210 438 240 L438 322" fill="none" stroke="#9fd8ff" stroke-width="2"/>
-      <circle cx="404" cy="290" r="3.5" fill="#ffd166"/>
-      <path d="M342 214 L342 186 Q354 172 366 190 L366 218Z" style="fill:var(--win)"/><path d="M440 190 L440 166 Q450 154 460 168 L460 194Z" style="fill:var(--win)"/><path d="M436 194h28l-3 6h-22z" fill="#0c2fb8"/>
-      <path d="M338 218h32l-3 7h-26z" fill="#0c2fb8"/>
-      <path d="M180 150 Q250 96 320 148 L320 160 Q250 112 180 162Z" style="fill:var(--wall1)" stroke="#c8d2e2"/>
-      <path d="M196 150 Q250 112 304 148" stroke="#1240ff" stroke-width="3" fill="none" opacity=".5"/>
-      <!-- lampadaire -->
-      <path d="M300 300V196" stroke="#2c3550" stroke-width="4"/><path d="M300 200 Q300 186 314 186" stroke="#2c3550" stroke-width="4" fill="none"/>
-      <path d="M306 186h16l-4 10h-8z" fill="#2c3550"/><circle cx="314" cy="198" r="5" fill="#fff3b0"/>
-      <!-- palmier -->
-      <path d="M238 192 Q232 150 240 112" stroke="#8a6a43" stroke-width="6" fill="none"/>
-      <path d="M240 112 Q212 96 196 108M240 112 Q262 92 284 100M240 112 Q222 118 212 136M240 112 Q262 120 270 136M240 112 Q238 88 248 78" stroke="#2f8f3a" stroke-width="7" fill="none" stroke-linecap="round"/>
-      <!-- calque futuriste : épingles et faisceau -->
-      <rect x="0" y="0" width="500" height="40" fill="url(#beam)" class="scan"/>
-      <g transform="translate(62 250)"><circle r="16" fill="#1240ff" opacity=".35" class="pulse"/><circle r="9" fill="#1240ff" stroke="#fff" stroke-width="3"/></g>
-      <g transform="translate(418 250)"><circle r="16" fill="#1240ff" opacity=".35" class="pulse"/><circle r="9" fill="#1240ff" stroke="#fff" stroke-width="3"/></g>
-      <g transform="translate(250 330)"><circle r="20" fill="#ff5a3c" opacity=".35" class="pulse"/><circle r="11" fill="#ff5a3c" stroke="#fff" stroke-width="3"/></g>
-      <path d="M250 330 L62 250M250 330 L418 250" stroke="#1240ff" stroke-width="2" stroke-dasharray="5 6" opacity=".8"/>
-    </svg>
-    <img src="photos/hero.jpg" alt="" onerror="this.remove()">
-    <div class="hud glass"><b id="hudN">3</b><span id="hudT">artisans proches trouvés pour vous</span></div>
-  </div>
-</div>
-<div class="wrap stats">
-  <div class="stat glass"><b>28</b><span>artisans autour de Sousse</span></div>
-  <div class="stat glass"><b>16</b><span>métiers du quotidien</span></div>
-  <div class="stat glass"><b>12</b><span>quartiers couverts</span></div>
-  <div class="stat glass"><b>2</b><span>langues : français et darija</span></div>
-</div></header>
+  <span class="credit">Sidi Bou Said, Tunisie</span>
+</header>
 
 <style>
-.rgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:14px;margin-top:24px;perspective:900px}
+.tile{position:relative;border:0;padding:0;border-radius:22px;overflow:hidden;background:#000;color:#fff;cursor:pointer;aspect-ratio:3/4;text-align:left;transition:transform .35s var(--ease),box-shadow .35s;box-shadow:0 20px 40px -28px rgba(0,0,0,.8);animation:up .7s var(--ease) both;animation-delay:calc(var(--i) * 45ms)}
+.tile img,.tile svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;transition:transform .6s var(--ease)}
+.tile::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(90% 60% at 50% 112%,var(--c) 0%,transparent 70%),radial-gradient(60% 40% at 50% -12%,var(--c) 0%,transparent 70%);mix-blend-mode:screen;opacity:.6;transition:opacity .4s}
+.tile::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(0,0,0,.88) 0%,transparent 42%)}
+.tile .lbl{position:absolute;left:14px;right:14px;bottom:12px;z-index:2}
+.tile b{display:block;font:700 18px "Space Grotesk",sans-serif}
+.tile small{color:#c9d8f7;font-size:13px}
+.tile .ring{position:absolute;inset:0;border-radius:22px;border:1px solid rgba(255,255,255,.14);z-index:2;pointer-events:none;transition:border-color .35s}
+.tile:hover,.tile:focus-visible{box-shadow:0 30px 50px -22px var(--c)}
+.tile:hover img{transform:scale(1.08)}
+.tile:hover::before{opacity:1}
+.tile:hover .ring{border-color:var(--c)}
+</style>
+<section class="band" id="metiers"><div class="wrap">
+  <h2>Quel est votre besoin ?</h2>
+  <p class="lead" style="margin:10px 0 0">Touchez un métier, on cherche tout de suite près de chez vous.</p>
+  <div class="tiles" id="tiles"></div>
+</div></section>
+
+<style>
+.rgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:22px}
 @media(max-width:920px){.rgrid{grid-template-columns:minmax(0,1fr)}}
 #results{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-.res{display:grid;grid-template-columns:132px minmax(0,1fr);gap:16px;padding:12px;border-radius:22px;background:var(--card);border:1px solid var(--line);align-items:center;transition:border-color .2s,box-shadow .2s}
-.res.top{border:2px solid var(--cobalt);box-shadow:0 20px 40px -26px var(--cobalt)}
+.res{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;padding:12px;border-radius:24px;background:var(--card);border:1px solid var(--line);align-items:center;cursor:pointer;transition:transform .3s var(--ease),border-color .3s,box-shadow .3s;animation:up .6s var(--ease) both;animation-delay:calc(var(--i) * 80ms)}
+.res:hover{transform:translateY(-3px);border-color:var(--cobalt);box-shadow:0 24px 40px -28px var(--cobalt)}
+.res.top{border:2px solid var(--cobalt);box-shadow:0 24px 50px -30px var(--cobalt)}
 .res.hl{box-shadow:0 0 0 4px color-mix(in srgb,var(--sky) 45%,transparent)}
-.ph{position:relative;width:132px;height:120px;border-radius:16px;overflow:hidden}
-.ph svg,.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph{position:relative;width:150px;height:150px;border-radius:18px;overflow:hidden;background:#000}
+.ph img,.ph svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%;transition:transform .5s var(--ease)}
+.res:hover .ph img{transform:scale(1.06)}
+.ph::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 50% at 50% 115%,var(--c),transparent 70%);mix-blend-mode:screen;opacity:.75}
 .badges{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px}
 .bdg{font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px;background:var(--bg2);color:var(--mute)}
-.bdg.best{background:var(--cobalt);color:#fff}
+.bdg.best{background:linear-gradient(135deg,var(--sky),#1240ff);color:#fff}
 .bdg.on{background:color-mix(in srgb,var(--green) 16%,transparent);color:var(--green)}
 .bdg.off{background:color-mix(in srgb,var(--coral) 16%,transparent);color:var(--coral)}
-.res h3{font-size:21px}
+.res h3{font-size:22px}
+.res .trade{margin:2px 0 4px;font-weight:600}
 .res p{margin:4px 0 8px;color:var(--mute);font-size:15px}
 .facts{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:15px}
 .facts strong{font:700 20px "Space Grotesk",sans-serif}
 .stars{color:#f5a524;letter-spacing:1px}
-.who{display:flex;align-items:center;gap:10px;margin-bottom:2px}
-.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 15px "Space Grotesk",sans-serif;color:#fff;flex:none}
-.res{cursor:pointer}.res:hover{border-color:var(--cobalt)}
-.demo{font-size:13px;color:var(--mute);margin:10px 4px 0}
 .see{border:1px solid var(--line);background:transparent;border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer;font-weight:600;font-size:14px;color:var(--cobalt)}
-@media(max-width:520px){.res{grid-template-columns:96px minmax(0,1fr)}.ph{width:96px;height:96px}.res h3{font-size:18px}}
-.empty{padding:28px;border-radius:22px;background:var(--card);border:1px dashed var(--line)}
+@media(max-width:560px){.res{grid-template-columns:100px minmax(0,1fr)}.ph{width:100px;height:124px}.res h3{font-size:19px}}
+.empty{padding:28px;border-radius:24px;background:var(--card);border:1px dashed var(--line);animation:up .5s var(--ease) both}
 .empty h3{font-size:22px;margin-bottom:8px}
-.mapcard{padding:14px;position:sticky;top:84px}
+.demo{font-size:13px;color:var(--mute);margin:10px 4px 0}
+.mapcard{padding:14px;position:sticky;top:88px}
 .mapcard h3{font-size:19px;margin:4px 6px 10px}
 #map{width:100%;height:auto;display:block;border-radius:16px;cursor:crosshair}
 .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--mute);padding:10px 6px 2px}
 .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.cap{font-size:13px;color:var(--mute);margin:8px 6px 0}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.6);opacity:.9}100%{transform:scale(2.4);opacity:0}}
 </style>
-<section class="band" id="trouver" style="padding-top:8px"><div class="wrap">
+<section class="band" id="trouver" style="padding-top:0"><div class="wrap">
   <h2 id="rtitle">Les artisans pour vous</h2>
-  <p class="lead" id="rlead"></p>
+  <p class="lead" id="rlead" style="margin:10px 0 0"></p>
   <div class="rgrid">
-    <div aria-live="polite"><div id="none" hidden></div><ol id="results"></ol><p class="demo" id="demoNote">Noms des artisans fictifs pour la démo. Métiers, quartiers, positions et notes : données du test Matchy+.</p></div>
+    <div aria-live="polite"><div id="none" hidden></div><ol id="results"></ol><p class="demo" id="demoNote">Noms des artisans fictifs pour la démo. Métiers, quartiers, positions et notes : données du test Matchy+. Photos : portraits illustrant chaque métier.</p></div>
     <aside class="glass mapcard"><h3>Sur la carte</h3>
       <svg id="map" viewBox="0 0 560 420" role="img" aria-label="Carte des prestataires et de votre position"></svg>
       <div class="legend"><span><i style="background:var(--coral)"></i>Vous</span><span><i style="background:var(--cobalt)"></i>Proposés</span><span><i style="background:#9eb0d4"></i>Autres</span></div>
@@ -203,22 +178,35 @@ nav .sp{margin-left:auto}
 </div></section>
 
 <style>
-.how{background:var(--bg2)}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:24px}
+.trust{position:relative;overflow:hidden;color:#fff;isolation:isolate}
+.trust .bgimg{position:absolute;inset:-18% 0;z-index:-2;will-change:transform}
+.trust .bgimg img{width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.trust::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(4,12,34,.93) 0%,rgba(4,12,34,.74) 45%,rgba(4,12,34,.12) 100%)}
+.trust h2{max-width:16ch}
+.trust .lead{color:#d7e4ff}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px;max-width:780px}
 @media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
-.step{padding:22px}
-.step svg{width:52px;height:52px;margin-bottom:12px}
-.step h3{font-size:21px;margin-bottom:6px}
-.step p{margin:0;color:var(--mute)}
+.step{padding:18px;border-radius:20px;background:rgba(10,20,46,.55);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.step b{font:700 34px/1 "Space Grotesk",sans-serif;background:linear-gradient(135deg,#8fd3ff,#5b7cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.step h3{font-size:19px;margin:8px 0 6px}
+.step p{margin:0;color:#c9d8f7;font-size:15px}
+.nums{display:flex;gap:clamp(20px,4vw,48px);flex-wrap:wrap;margin-top:30px}
+.nums div b{display:block;font:700 44px/1 "Space Grotesk",sans-serif}
+.nums div span{color:#c9d8f7;font-size:15px}
 </style>
-<section class="band how"><div class="wrap">
-  <h2>Simple comme bonjour</h2>
-  <div class="steps">
-    <div class="step glass"><svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#1240ff"/><path d="M14 18h24M14 26h18M14 34h12" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/></svg><h3>Dites votre souci</h3><p>« Fuite sous l'évier », « nheb trisien », « ma voiture ne démarre plus ». Pas besoin de connaître le nom du métier.</p></div>
-    <div class="step glass"><svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#3fb8ff"/><path d="M26 12c-6 0-10 4.6-10 10.4C16 30 26 40 26 40s10-10 10-17.6C36 16.6 32 12 26 12z" fill="#fff"/><circle cx="26" cy="22" r="4" fill="#3fb8ff"/></svg><h3>Choisissez votre quartier</h3><p>Sahloul, Khezama, la Médina, Msaken, Monastir… ou touchez la carte.</p></div>
-    <div class="step glass"><svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#ff5a3c"/><path d="m16 27 7 7 14-16" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Recevez les meilleurs</h3><p>Les plus proches et les mieux notés d'abord. Ceux qui ne sont pas disponibles ne passent jamais en premier.</p></div>
+<section class="band trust" id="confiance">
+  <div class="bgimg" data-speed="0.22"><img src="img/plombier-medina.webp" alt="Un plombier explique son devis à un client dans une maison tunisienne aux carreaux bleus" loading="lazy"></div>
+  <div class="wrap">
+    <h2>Des artisans de votre quartier, choisis pour vous.</h2>
+    <p class="lead" style="margin:12px 0 0">Qrib lit votre demande, devine le métier, puis classe les artisans par trois critères simples.</p>
+    <div class="steps">
+      <div class="step"><b>1</b><h3>Le bon métier</h3><p>« nheb sabbek », « fuite sous l'évier » : on comprend même sans le mot plombier.</p></div>
+      <div class="step"><b>2</b><h3>Le plus proche</h3><p>La distance compte : quelqu'un à 1 km passe avant quelqu'un à 15 km.</p></div>
+      <div class="step"><b>3</b><h3>Le mieux noté</h3><p>À distance égale, la meilleure note gagne. Un artisan indisponible n'est jamais en tête.</p></div>
+    </div>
+    <div class="nums"><div><b>16</b><span>métiers</span></div><div><b>12</b><span>quartiers</span></div><div><b>10/10</b><span>bonnes réponses sur les exemples du test</span></div></div>
   </div>
-</div></section>
+</section>
 
 <style>
 #expert[hidden]{display:none}
@@ -241,7 +229,7 @@ nav .sp{margin-left:auto}
 .bars{display:grid;gap:8px;margin-top:12px}
 .bar{display:grid;grid-template-columns:140px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}
 .bar div{height:12px;background:var(--bg2);border-radius:6px;overflow:hidden}
-.bar div i{display:block;height:100%;background:var(--cobalt);border-radius:6px}
+.bar div i{display:block;height:100%;background:var(--cobalt);border-radius:6px;transition:width .5s var(--ease)}
 .bar.win div i{background:linear-gradient(90deg,var(--sky),var(--coral))}
 .bar span:last-child{text-align:right;color:var(--mute)}
 .acc{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
@@ -253,11 +241,11 @@ table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
 th{background:var(--bg2);position:sticky;top:0}
 td.ok{color:var(--green);font-weight:600}td.ko{color:var(--coral);font-weight:600}
-.formula{white-space:pre;overflow-x:auto;background:var(--bg2);border-radius:12px;padding:12px;font-size:13px;margin:0}
+.formula{white-space:pre;overflow-x:auto;background:var(--bg2);border-radius:12px;padding:12px;font-size:13px;margin:12px 0 0}
 </style>
 <section class="band" id="expert" hidden><div class="wrap">
   <h2>Mode expert</h2>
-  <p class="lead">Pour les curieux et pour le jury : réglez la formule du score et regardez ce que le moteur a compris.</p>
+  <p class="lead" style="margin:10px 0 0">Pour les curieux et pour le jury : réglez la formule du score et regardez ce que le moteur a compris.</p>
   <div class="xgrid">
     <div class="xcard glass"><h3>Réglages du score</h3>
       <div class="presets" id="presets">
@@ -293,16 +281,22 @@ score      = sens × pertinence + distance × proximité + note × note</pre>
 
 <style>
 dialog{border:0;padding:0;border-radius:28px;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--card);color:var(--ink);box-shadow:0 40px 90px -30px rgba(6,20,60,.7)}
-dialog::backdrop{background:rgba(5,12,30,.55);backdrop-filter:blur(4px)}
-.dtop{position:relative;height:150px;overflow:hidden}
-.dtop svg,.dtop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.dclose{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#071433;font-size:22px;cursor:pointer}
-.dbody{padding:0 22px 22px}
-.dbody .av{width:64px;height:64px;font-size:24px;margin-top:-32px;border:4px solid var(--card)}
+dialog[open]{animation:pop .45s var(--ease)}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:none}}
+dialog::backdrop{background:rgba(5,12,30,.6);backdrop-filter:blur(6px)}
+.dtop{position:relative;height:250px;overflow:hidden;background:#000}
+.dtop img,.dtop svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%}
+.dtop::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--card) 0%,transparent 35%)}
+.dtop::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(70% 60% at 50% 120%,var(--c),transparent 70%);mix-blend-mode:screen;opacity:.8}
+.dclose{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#071433;font-size:22px;cursor:pointer;z-index:2}
+.dbody{padding:0 22px 22px;position:relative}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 15px "Space Grotesk",sans-serif;color:#fff;flex:none}
+.dbody .av{width:64px;height:64px;font-size:24px;margin-top:-34px;border:4px solid var(--card);position:relative}
 .dbody h3{font-size:26px;margin:10px 0 4px}
 .why{display:grid;gap:10px;margin:16px 0}
-.why div{display:grid;grid-template-columns:120px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:15px}
-.why i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--sky),var(--cobalt))}
+.why div{display:grid;grid-template-columns:120px minmax(0,1fr) 110px;gap:10px;align-items:center;font-size:15px}
+.why i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--sky),var(--cobalt));transform-origin:left;animation:grow .8s var(--ease) both .2s}
+@keyframes grow{from{transform:scaleX(0)}}
 .why em{font-style:normal;color:var(--mute);text-align:right;font-size:14px}
 .chips2{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px}
 .chips2 span{background:var(--bg2);border-radius:999px;padding:5px 12px;font-size:14px}
@@ -311,8 +305,10 @@ dialog::backdrop{background:rgba(5,12,30,.55);backdrop-filter:blur(4px)}
 .book select,.book textarea{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px;min-height:48px}
 .book textarea{min-height:80px;resize:vertical}
 .book .go{min-height:52px}
-.done{padding:14px;border-radius:14px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--ink);font-size:15px}
-@media(max-width:480px){.why div{grid-template-columns:96px minmax(0,1fr) 80px}}
+.done{padding:14px;border-radius:14px;background:color-mix(in srgb,var(--green) 14%,transparent);font-size:15px}
+@media(max-width:480px){.why div{grid-template-columns:96px minmax(0,1fr) 96px}}
+footer{background:#040915;color:#a9b8d8;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </style>
 <dialog id="dlg" aria-labelledby="dName"><div class="dtop" id="dTop"></div><button class="dclose" id="dClose" type="button" aria-label="Fermer">×</button>
   <div class="dbody"><div class="av" id="dAv"></div><h3 id="dName"></h3><p id="dSub" style="margin:0;color:var(--mute)"></p>
@@ -327,13 +323,9 @@ dialog::backdrop{background:rgba(5,12,30,.55);backdrop-filter:blur(4px)}
     <div class="done" id="bDone" hidden></div>
   </div></dialog>
 
-<style>
-footer{background:#050b18;color:#a9b8d8;font-size:15px}
-footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
-</style>
 <footer class="band"><div class="wrap">
-  <span>Démo réalisée par Imane Alouani pour le test technique PFE-AI-06 de Matchy+. Prestataires, quartiers et notes : données fournies par le test.</span>
-  <span>Rue de médina : illustration. Noms des artisans : fictifs.</span>
+  <span>Démo réalisée par Imane Alouani pour le test technique PFE-AI-06 de Matchy+. Prestataires, quartiers et notes : données fournies par le test. Noms des artisans : fictifs.</span>
+  <span>Photos : Sidi Bou Said, artisan dans une maison de la médina et portraits des métiers.</span>
 </div></footer>
 
 <script src="data.js"></script>

@@ -66,6 +66,15 @@
     return `<svg viewBox="0 0 100 90" aria-hidden="true"><rect width="100" height="90" fill="${c1}"/><circle cx="84" cy="10" r="26" fill="${c2}" opacity=".5"/>${art}</svg>`;
   }
 
+  // Photo du métier (portrait sur fond noir) ou, à défaut, l'illustration.
+  const NO_PHOTO = new Set(["electromenager"]);
+  const photo = (cat, lazy = true) => {
+    const slug = CAT[cat][0];
+    return NO_PHOTO.has(slug) ? `<svg viewBox="0 0 100 133" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="100" height="133" fill="#000"/><circle cx="50" cy="52" r="34" fill="${CAT[cat][1]}" opacity=".35"/><g transform="translate(12 18) scale(.76)">${CAT[cat][3]}</g></svg>` : `<img src="img/${slug}.webp" alt="" ${lazy ? 'loading="lazy"' : ""}>`;
+  };
+  const glow = (cat) => CAT[cat][2];
+  const COUNT = PROVIDERS.reduce((m, p) => ((m[p.categorie] = (m[p.categorie] || 0) + 1), m), {});
+
   // ---- état
   const state = { lat: 35.836, lng: 10.596, last: null, showAll: false };
   const opts = () => ({
@@ -81,15 +90,22 @@
     if (q) { state.lat = q[1]; state.lng = q[2]; $("quartier").value = name; }
   }
   function drawTiles() {
-    const list = state.showAll ? TILES : TILES.slice(0, 7);
-    $("tiles").innerHTML = list.map(([cat, label], i) => `<button type="button" class="tile" data-i="${i}">${icon(cat)}${esc(label)}</button>`).join("") +
-      `<button type="button" class="tile" id="more"><svg viewBox="0 0 100 90" aria-hidden="true"><rect width="100" height="90" fill="var(--bg2)"/><path d="M30 45h40M50 25v40" stroke="var(--cobalt)" stroke-width="8" stroke-linecap="round" ${state.showAll ? 'transform="rotate(45 50 45)"' : ""}/></svg>${state.showAll ? "Moins" : "Tous les métiers"}</button>`;
+    $("tiles").innerHTML = TILES.map(([cat, label], i) => `<button type="button" class="tile" data-i="${i}" style="--c:${glow(cat)};--i:${i}">${photo(cat)}<span class="lbl"><b>${esc(label)}</b><small>${COUNT[cat] || 0} artisan${COUNT[cat] > 1 ? "s" : ""}</small></span><span class="ring"></span></button>`).join("");
   }
   $("tiles").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
-    if (b.id === "more") { state.showAll = !state.showAll; drawTiles(); return; }
     $("q").value = TILES[+b.dataset.i][2]; run(true);
   });
+  // Inclinaison 3D légère des cartes au survol
+  const canTilt = matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches;
+  if (canTilt) {
+    $("tiles").addEventListener("pointermove", (e) => {
+      const t = e.target.closest(".tile"); if (!t) return;
+      const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      t.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-4px)`;
+    });
+    $("tiles").addEventListener("pointerout", (e) => { const t = e.target.closest(".tile"); if (t && !t.contains(e.relatedTarget)) t.style.transform = ""; });
+  }
   $("quartier").addEventListener("change", () => { setQuartier($("quartier").value); run(); });
   $("form").addEventListener("submit", (e) => { e.preventDefault(); run(true); });
 
@@ -140,7 +156,7 @@
       list.innerHTML = ""; none.hidden = false;
       none.innerHTML = `<div class="empty"><h3>Dites-nous ce qui ne va pas</h3><p class="lead">Écrivez votre souci en haut, ou touchez un métier.</p></div>`;
       $("rtitle").textContent = "Les artisans pour vous"; $("rlead").textContent = "";
-      $("hudN").textContent = PROVIDERS.length; $("hudT").textContent = "artisans autour de Sousse et Monastir";
+      $("peeks").innerHTML = "";
       return;
     }
     if (res.none || !res.results.length) {
@@ -149,7 +165,7 @@
         ? `<div class="empty"><h3>Désolé, personne pour ce besoin</h3><p class="lead">${res.outOfScope ? "Ce besoin ne fait pas partie de nos services (artisans et aide à domicile)." : "Nous n'avons pas compris de quel métier il s'agit."} Essayez avec d'autres mots, ou touchez un métier ci-dessus.</p></div>`
         : `<div class="empty"><h3>Personne dans ce rayon</h3><p class="lead">Élargissez le rayon ou décochez « Disponibles seulement » dans le mode expert.</p></div>`;
       $("rtitle").textContent = "Aucun résultat"; $("rlead").textContent = ""; $("demoNote").hidden = true;
-      $("hudN").textContent = "0"; $("hudT").textContent = "artisan pour ce besoin";
+      $("peeks").innerHTML = "";
       if (scroll) $("trouver").scrollIntoView();
       return;
     }
@@ -157,15 +173,14 @@
     const r0 = res.results[0];
     $("rtitle").textContent = `${r0.categorie} près de ${place()}`;
     $("rlead").textContent = `Classés du meilleur au moins bon : proches, bien notés et disponibles d'abord.`;
-    $("hudN").textContent = res.results.length;
-    $("hudT").textContent = `${res.results.length > 1 ? "artisans trouvés" : "artisan trouvé"} près de ${place()}`;
+    $("peeks").innerHTML = res.results.slice(0, 3).map((p, i) => `<div class="peek" style="--i:${i}">${CAT[p.categorie][0] === "electromenager" ? "" : `<img src="img/${CAT[p.categorie][0]}.webp" alt="">`}<div><b>${esc(NAMES[p.id])}</b><span>${esc(p.categorie)} · ${fr(p.dist)} km</span></div><em>${fr(p.note)} ★</em></div>`).join("");
     list.innerHTML = res.results.map((p, i) => {
       const [slug] = CAT[p.categorie];
-      return `<li class="res${i === 0 ? " top" : ""}" id="r-${esc(p.id)}" data-open="${esc(p.id)}" tabindex="0" aria-label="Voir le profil de ${esc(NAMES[p.id])}">
-        <div class="ph">${icon(p.categorie)}<img src="photos/${slug}.jpg" alt="" loading="lazy" onerror="this.remove()"></div>
+      return `<li class="res${i === 0 ? " top" : ""}" style="--i:${i}" id="r-${esc(p.id)}" data-open="${esc(p.id)}" tabindex="0" aria-label="Voir le profil de ${esc(NAMES[p.id])}">
+        <div class="ph" style="--c:${glow(p.categorie)}">${photo(p.categorie)}</div>
         <div><div class="badges">${i === 0 ? '<span class="bdg best">Notre meilleur choix</span>' : ""}${p.disponible ? '<span class="bdg on">Disponible</span>' : '<span class="bdg off">Pas disponible en ce moment</span>'}</div>
         <div class="who">${avatar(p)}<h3>${esc(NAMES[p.id])}</h3></div>
-        <p style="margin:0;font-weight:600;color:var(--ink)">${esc(p.categorie)} · ${esc(p.quartier)}</p>
+        <p class="trade" style="color:var(--ink)">${esc(p.categorie)} · ${esc(p.quartier)}</p>
         <p data-exp="${esc(p.id)}">${esc(ENGINE.explain(p))}</p>
         <div class="facts"><span><strong>${fr(p.dist)} km</strong> de chez vous</span><span><span class="stars" aria-hidden="true">${stars(p.note)}</span> ${fr(p.note)}/5</span>
         <button type="button" class="see" data-id="${esc(p.id)}">Voir sur la carte</button></div></div></li>`;
@@ -193,7 +208,7 @@
   function openProfile(id) {
     const p = state.last.results.find((r) => r.id === id); if (!p) return;
     const [slug] = CAT[p.categorie];
-    $("dTop").innerHTML = icon(p.categorie) + `<img src="photos/${slug}.jpg" alt="" onerror="this.remove()">`;
+    $("dTop").innerHTML = photo(p.categorie, false); $("dTop").style.setProperty("--c", glow(p.categorie));
     $("dAv").outerHTML = avatar(p).replace('class="av"', 'class="av" id="dAv"');
     $("dName").textContent = NAMES[p.id];
     $("dSub").textContent = `${p.categorie} · ${p.quartier} · ${fr(p.note)}/5`;
@@ -299,8 +314,25 @@
     e.detail.setRows("#results", (state.last?.results || []).map((p, i) => ({ Rang: i + 1, Métier: p.categorie, Quartier: p.quartier, "Distance (km)": fr(p.dist), Note: p.note, Disponible: p.disponible ? "oui" : "non", Explication: ENGINE.explain(p) })));
   });
 
+  // ---- barre du haut opaque après le haut de page, et parallaxe
+  const nav = $("nav"), layers = [...document.querySelectorAll("[data-speed]")];
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let ticking = false;
+  function onScroll() {
+    nav.classList.toggle("solid", scrollY > 60);
+    if (!still) for (const el of layers) {
+      const r = el.parentElement.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > innerHeight + 200) continue;
+      const mid = r.top + r.height / 2 - innerHeight / 2;
+      el.style.transform = `translate3d(0, ${(-mid * +el.dataset.speed).toFixed(1)}px, 0)`;
+    }
+    ticking = false;
+  }
+  addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  addEventListener("resize", onScroll);
+
   // ---- démarrage : un exemple déjà lancé
-  syncOutputs(); drawTiles(); showHint(); setQuartier("Sahloul");
+  syncOutputs(); drawTiles(); showHint(); setQuartier("Sahloul"); onScroll();
   $("q").value = "il y a de l'eau partout dans ma cuisine";
   run();
   runEval(SET_A, "les 10 exemples fournis");
