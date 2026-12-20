@@ -1,7 +1,6 @@
-// Interface Qrib : recherche, carte, réglages, évaluation.
+// Interface Qrib : recherche simple, tuiles de métiers, carte, mode expert.
 {
   // Optionnel : URL de l'API Python déployée (api.py) pour des explications rédigées par le LLM.
-  // Laisser vide : les explications sont construites à partir des données, sans LLM.
   const API_URL = "";
 
   const $ = (id) => document.getElementById(id);
@@ -15,15 +14,16 @@
     ["Kalâa Kebira", 35.868, 10.534], ["Msaken", 35.731, 10.581], ["Monastir", 35.766, 10.812],
   ];
 
-  const EXAMPLES = [
-    ["Sans mot-clé", "il y a de l'eau partout dans ma cuisine", "Sahloul"],
-    ["Darija", "nheb sabbek fi msaken, 3andi mochkla fil robinet", "Msaken"],
-    ["Darija", "el klimatizeur mta3i ma3adech yekhdem", "Monastir"],
-    ["Fautes", "j ai une fuitte au niveau du lavabo urgen", "Khezama"],
-    ["Sans mot-clé", "ma voiture ne démarre plus", "Bouhsina"],
-    ["Darija", "nheb n7awel men dar l dar", "Zaouiet Sousse"],
-    ["Français", "Je suis bloqué dehors, j'ai perdu mes clés", "Sousse Riadh"],
-    ["Hors catalogue", "mon chien est malade il faut un vétérinaire", "Sahloul"],
+  // Tuiles : un toucher lance la recherche, pas besoin d'écrire.
+  const TILES = [
+    ["Plomberie", "Plombier", "plombier fuite d'eau"], ["Électricité", "Électricien", "électricien panne de courant"],
+    ["Climatisation", "Climatisation", "climatiseur en panne"], ["Ménage", "Ménage", "femme de ménage"],
+    ["Serrurerie", "Serrurier", "serrurier porte bloquée"], ["Mécanique auto", "Mécanicien", "mécanicien voiture"],
+    ["Électroménager", "Frigo, machine", "réparation frigo machine à laver"], ["Informatique", "PC, Wi-Fi", "réparation pc wifi"],
+    ["Menuiserie", "Menuisier", "menuisier placard"], ["Peinture", "Peintre", "peintre repeindre"],
+    ["Jardinage", "Jardinier", "jardinier gazon"], ["Déménagement", "Déménagement", "déménagement camion"],
+    ["Cours particuliers", "Cours", "cours particuliers maths"], ["Garde d’enfants", "Baby-sitter", "baby sitter"],
+    ["Coiffure à domicile", "Coiffure", "coiffeuse à domicile"], ["Photographie", "Photographe", "photographe mariage"],
   ];
 
   // Style et pictogramme de chaque catégorie (illustration affichée si aucune photo n'est fournie).
@@ -52,31 +52,45 @@
     return `<div class="ph"><svg viewBox="0 0 100 90" aria-hidden="true"><defs><linearGradient id="g-${slug}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs><rect width="100" height="90" fill="url(#g-${slug})"/><circle cx="84" cy="10" r="26" fill="#fff" opacity=".12"/>${art}</svg><img src="photos/${slug}.jpg" alt="" loading="lazy" onerror="this.remove()"></div>`;
   }
 
+  function icon(cat) {
+    const [slug, c1, c2, art] = CAT[cat];
+    return `<svg viewBox="0 0 100 90" aria-hidden="true"><rect width="100" height="90" fill="${c1}"/><circle cx="84" cy="10" r="26" fill="${c2}" opacity=".5"/>${art}</svg>`;
+  }
+
   // ---- état
-  const state = { lat: 35.836, lng: 10.596, last: null };
+  const state = { lat: 35.836, lng: 10.596, last: null, showAll: false };
   const opts = () => ({
     wSens: +$("wSens").value, wDist: +$("wDist").value, wNote: +$("wNote").value,
     scaleKm: +$("scale").value, onlyAvailable: $("avail").checked,
     maxKm: Number($("radius").value), topK: +$("topk").value,
   });
 
-  // ---- formulaire et exemples
-  $("quartier").innerHTML = QUARTIERS.map(([n]) => `<option>${esc(n)}</option>`).join("") + '<option value="carte">Position sur la carte</option>';
-  $("chips").innerHTML = EXAMPLES.map(([k, t], i) => `<button type="button" data-i="${i}"><b>${esc(k)}</b>${esc(t)}</button>`).join("");
-
+  // ---- formulaire, quartier, tuiles
+  $("quartier").innerHTML = QUARTIERS.map(([n]) => `<option>${esc(n)}</option>`).join("") + '<option value="carte">Ma position sur la carte</option>';
   function setQuartier(name) {
     const q = QUARTIERS.find((x) => x[0] === name);
     if (q) { state.lat = q[1]; state.lng = q[2]; $("quartier").value = name; }
   }
-  $("chips").addEventListener("click", (e) => {
+  function drawTiles() {
+    const list = state.showAll ? TILES : TILES.slice(0, 7);
+    $("tiles").innerHTML = list.map(([cat, label], i) => `<button type="button" class="tile" data-i="${i}">${icon(cat)}${esc(label)}</button>`).join("") +
+      `<button type="button" class="tile" id="more"><svg viewBox="0 0 100 90" aria-hidden="true"><rect width="100" height="90" fill="var(--bg2)"/><path d="M30 45h40M50 25v40" stroke="var(--cobalt)" stroke-width="8" stroke-linecap="round" ${state.showAll ? 'transform="rotate(45 50 45)"' : ""}/></svg>${state.showAll ? "Moins" : "Tous les métiers"}</button>`;
+  }
+  $("tiles").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
-    const [, text, quartier] = EXAMPLES[+b.dataset.i];
-    $("q").value = text; setQuartier(quartier); run();
+    if (b.id === "more") { state.showAll = !state.showAll; drawTiles(); return; }
+    $("q").value = TILES[+b.dataset.i][2]; run(true);
   });
   $("quartier").addEventListener("change", () => { setQuartier($("quartier").value); run(); });
-  $("form").addEventListener("submit", (e) => { e.preventDefault(); run(); });
+  $("form").addEventListener("submit", (e) => { e.preventDefault(); run(true); });
 
-  // ---- réglages
+  // ---- mode expert
+  $("expertBtn").addEventListener("click", () => {
+    const on = $("expertBtn").getAttribute("aria-pressed") !== "true";
+    $("expertBtn").setAttribute("aria-pressed", String(on));
+    $("expert").hidden = !on;
+    if (on) $("expert").scrollIntoView();
+  });
   const sliders = [["wSens", "oSens", (v) => fr(+v, 2)], ["wDist", "oDist", (v) => fr(+v, 2)], ["wNote", "oNote", (v) => fr(+v, 2)], ["scale", "oScale", (v) => `${v} km`]];
   function syncOutputs() { for (const [i, o, f] of sliders) $(o).textContent = f($(i).value); }
   for (const id of ["wSens", "wDist", "wNote", "scale", "avail", "radius", "topk"]) {
@@ -93,7 +107,10 @@
     for (const b of $("presets").children) b.setAttribute("aria-pressed", String(b.dataset.p.split(",").map(Number).join(",") === cur && $("scale").value === "8"));
   }
 
-  // ---- résultats
+  // ---- résultats en langage simple
+  const stars = (n) => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
+  const place = () => ($("quartier").value === "carte" ? "votre position" : $("quartier").value);
+
   async function llmExplanations(text) {
     if (!API_URL) return null;
     try {
@@ -103,71 +120,79 @@
     } catch { return null; }
   }
 
-  function run() {
+  function run(scroll = false) {
     const text = $("q").value.trim();
-    const res = ENGINE.match(text, state.lat, state.lng, opts());
+    const res = ENGINE.match(text || " ", state.lat, state.lng, opts());
     state.last = res;
     renderBrain(text, res);
     renderMap(res);
-    renderSplit(res);
     const list = $("results"), none = $("none");
-    if (!text) { list.innerHTML = ""; none.hidden = false; none.innerHTML = "<h4>Décrivez votre besoin</h4><p class='lead'>Par exemple : « mon frigo ne refroidit plus ».</p>"; $("rnote").textContent = ""; return; }
+    if (!text) {
+      list.innerHTML = ""; none.hidden = false;
+      none.innerHTML = `<div class="empty"><h3>Dites-nous ce qui ne va pas</h3><p class="lead">Écrivez votre souci en haut, ou touchez un métier.</p></div>`;
+      $("rtitle").textContent = "Les artisans pour vous"; $("rlead").textContent = "";
+      $("hudN").textContent = PROVIDERS.length; $("hudT").textContent = "artisans autour de Sousse et Monastir";
+      return;
+    }
     if (res.none || !res.results.length) {
       list.innerHTML = ""; none.hidden = false;
       none.innerHTML = res.none
-        ? `<h4>Aucun prestataire ne correspond</h4><p class="lead">${res.outOfScope ? "Ce besoin sort de notre catalogue (artisans et services à domicile)." : "La demande ne ressemble à aucun métier du catalogue."} Plutôt que de proposer n'importe qui, Qrib préfère le dire.</p>`
-        : `<h4>Personne dans ce rayon</h4><p class="lead">Élargissez le rayon ou décochez « Disponibles seulement ».</p>`;
-      $("rtitle").textContent = "Résultats"; $("rnote").textContent = "";
+        ? `<div class="empty"><h3>Désolé, personne pour ce besoin</h3><p class="lead">${res.outOfScope ? "Ce besoin ne fait pas partie de nos services (artisans et aide à domicile)." : "Nous n'avons pas compris de quel métier il s'agit."} Essayez avec d'autres mots, ou touchez un métier ci-dessus.</p></div>`
+        : `<div class="empty"><h3>Personne dans ce rayon</h3><p class="lead">Élargissez le rayon ou décochez « Disponibles seulement » dans le mode expert.</p></div>`;
+      $("rtitle").textContent = "Aucun résultat"; $("rlead").textContent = "";
+      $("hudN").textContent = "0"; $("hudT").textContent = "artisan pour ce besoin";
+      if (scroll) $("trouver").scrollIntoView();
       return;
     }
     none.hidden = true;
-    const cat = res.results[0].categorie;
-    $("rtitle").textContent = `${cat} près de ${$("quartier").value === "carte" ? "votre position" : $("quartier").value}`;
-    $("rnote").textContent = `${res.results.length} proposé${res.results.length > 1 ? "s" : ""}`;
+    const r0 = res.results[0];
+    $("rtitle").textContent = `${r0.categorie} près de ${place()}`;
+    $("rlead").textContent = `Classés du meilleur au moins bon : proches, bien notés et disponibles d'abord.`;
+    $("hudN").textContent = res.results.length;
+    $("hudT").textContent = `${res.results.length > 1 ? "artisans trouvés" : "artisan trouvé"} près de ${place()}`;
     list.innerHTML = res.results.map((p, i) => {
-      const o = opts(), tot = o.wSens + o.wDist + o.wNote || 1;
-      const parts = [[o.wSens * p.relevance, "var(--blue)"], [o.wDist * p.proximity, "#4fb3e8"], [o.wNote * p.rating, "var(--coral)"]];
-      return `<li class="res${i === 0 ? " top" : ""}">${thumb(p.categorie)}
-        <div><h4>${esc(p.categorie)} · ${esc(p.quartier)}${p.disponible ? "" : ' <span class="tag off">Indisponible</span>'}${i === 0 ? ' <span class="tag">Meilleur choix</span>' : ""}</h4>
+      const [slug] = CAT[p.categorie];
+      return `<li class="res${i === 0 ? " top" : ""}" id="r-${esc(p.id)}">
+        <div class="ph">${icon(p.categorie)}<img src="photos/${slug}.jpg" alt="" loading="lazy" onerror="this.remove()"></div>
+        <div><div class="badges">${i === 0 ? '<span class="bdg best">Notre meilleur choix</span>' : ""}${p.disponible ? '<span class="bdg on">Disponible</span>' : '<span class="bdg off">Pas disponible en ce moment</span>'}</div>
+        <h3>${esc(p.categorie)} · ${esc(p.quartier)}</h3>
         <p data-exp="${esc(p.id)}">${esc(ENGINE.explain(p))}</p>
-        <div class="meta"><span><b>${fr(p.dist)} km</b></span><span><b>${fr(p.note)}</b>/5</span><span>${esc(p.description)}</span></div></div>
-        <div class="sc"><strong>${Math.round(p.score * 100)}</strong><span>score sur 100</span>
-        <div class="stack3" title="sens, distance, note">${parts.map(([v, c]) => `<i style="width:${(100 * v / tot).toFixed(1)}%;background:${c}"></i>`).join("")}</div></div></li>`;
+        <div class="facts"><span><strong>${fr(p.dist)} km</strong> de chez vous</span><span><span class="stars" aria-hidden="true">${stars(p.note)}</span> ${fr(p.note)}/5</span>
+        <button type="button" class="see" data-id="${esc(p.id)}">Voir sur la carte</button></div></div></li>`;
     }).join("");
     llmExplanations(text).then((m) => {
       if (!m) return;
       for (const el of list.querySelectorAll("[data-exp]")) if (m[el.dataset.exp]) el.textContent = m[el.dataset.exp];
     });
+    if (scroll) $("trouver").scrollIntoView();
   }
+  $("results").addEventListener("click", (e) => {
+    const b = e.target.closest(".see"); if (!b) return;
+    state.focus = b.dataset.id; renderMap(state.last);
+    document.querySelectorAll(".res").forEach((el) => el.classList.toggle("hl", el.id === "r-" + b.dataset.id));
+    $("map").scrollIntoView({ block: "center" });
+  });
 
   function renderBrain(text, res) {
     $("norm").textContent = ENGINE.normalize(text) || "…";
-    const top = res.scores.slice(0, 5);
-    $("bars").innerHTML = top.map(([c, s], i) => `<div class="bar${i === 0 && !res.none ? " win" : ""}"><span>${esc(c)}</span><div><i style="width:${(s * 100).toFixed(0)}%"></i></div><span>${Math.round(s * 100)}%</span></div>`).join("") +
-      `<p style="margin:10px 0 0;color:var(--mute);font-size:14px">Seuil pour proposer quelqu'un : 45 %. ${res.none ? "Ici, personne n'est proposé." : ""}</p>`;
+    $("bars").innerHTML = res.scores.slice(0, 5).map(([c, s], i) => `<div class="bar${i === 0 && !res.none ? " win" : ""}"><span>${esc(c)}</span><div><i style="width:${(s * 100).toFixed(0)}%"></i></div><span>${Math.round(s * 100)}%</span></div>`).join("") +
+      `<p style="margin:10px 0 0;color:var(--mute);font-size:14px">Seuil pour proposer quelqu'un : 45 %.</p>`;
   }
 
-  function renderSplit(res) {
-    const p = res.results?.[0];
-    if (!p) { $("split").innerHTML = ""; $("splitnote").textContent = "Lancez une recherche pour voir le détail du score du n°1."; return; }
-    const o = opts(), tot = o.wSens + o.wDist + o.wNote || 1;
-    const parts = [["Sens", o.wSens * p.relevance, "var(--blue)"], ["Distance", o.wDist * p.proximity, "#2b8fd6"], ["Note", o.wNote * p.rating, "var(--coral)"]];
-    $("split").innerHTML = parts.map(([n, v, c]) => `<i style="width:${Math.max(100 * v / tot / p.score * (p.disponible ? 1 : 0.7), 8).toFixed(1)}%;background:${c}">${n} ${Math.round(100 * v / tot)}</i>`).join("");
-    $("splitnote").textContent = `N°1 actuel : ${p.categorie} à ${p.quartier}, ${fr(p.dist)} km, noté ${fr(p.note)}/5, score ${Math.round(p.score * 100)}/100.`;
-  }
-
-  // ---- carte (positions GPS réelles projetées, pas de fond de carte)
+  // ---- carte (positions GPS réelles projetées)
   const B = { lat0: 35.715, lat1: 35.905, lng0: 10.515, lng1: 10.83 };
   const X = (lng) => 24 + ((lng - B.lng0) / (B.lng1 - B.lng0)) * 512;
   const Y = (lat) => 396 - ((lat - B.lat0) / (B.lat1 - B.lat0)) * 372;
   function renderMap(res) {
-    const chosen = new Set((res.results || []).map((r) => r.id));
+    const chosen = new Set((res?.results || []).map((r) => r.id));
     const kmPx = X(B.lng0 + 5 / (111.32 * Math.cos(35.8 * Math.PI / 180))) - X(B.lng0);
-    let s = `<rect x="0" y="0" width="560" height="420" fill="var(--soft)"/>`;
+    let s = `<rect width="560" height="420" fill="var(--bg2)"/>`;
+    for (let g = 0; g < 560; g += 40) s += `<path d="M${g} 0V420" stroke="var(--line)"/>`;
+    for (let g = 0; g < 420; g += 40) s += `<path d="M0 ${g}H560" stroke="var(--line)"/>`;
     s += QUARTIERS.map(([n, la, lo]) => `<text x="${X(lo)}" y="${Y(la) - 12}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(n)}</text>`).join("");
-    s += (res.results || []).map((r) => `<line x1="${X(state.lng)}" y1="${Y(state.lat)}" x2="${X(r.lng)}" y2="${Y(r.lat)}" stroke="var(--blue)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".7"/>`).join("");
-    s += PROVIDERS.map((p) => `<circle cx="${X(p.lng)}" cy="${Y(p.lat)}" r="${chosen.has(p.id) ? 7 : 4}" fill="${chosen.has(p.id) ? "var(--blue)" : "#9fb2c8"}" stroke="var(--card)" stroke-width="2"><title>${esc(p.categorie)} · ${esc(p.quartier)}</title></circle>`).join("");
-    s += `<g transform="translate(${X(state.lng)},${Y(state.lat)})"><circle r="14" fill="var(--coral)" opacity=".2"/><circle r="7" fill="var(--coral)" stroke="#fff" stroke-width="2.5"/></g>`;
+    s += (res?.results || []).map((r) => `<line x1="${X(state.lng)}" y1="${Y(state.lat)}" x2="${X(r.lng)}" y2="${Y(r.lat)}" stroke="var(--cobalt)" stroke-width="${r.id === state.focus ? 3 : 1.5}" stroke-dasharray="4 4" opacity=".8"/>`).join("");
+    s += PROVIDERS.map((p) => `<circle cx="${X(p.lng)}" cy="${Y(p.lat)}" r="${p.id === state.focus ? 10 : chosen.has(p.id) ? 7 : 4}" fill="${chosen.has(p.id) ? "var(--cobalt)" : "#9eb0d4"}" stroke="var(--card)" stroke-width="2"><title>${esc(p.categorie)} · ${esc(p.quartier)}</title></circle>`).join("");
+    s += `<g transform="translate(${X(state.lng)},${Y(state.lat)})"><circle r="16" fill="var(--coral)" opacity=".35" class="pulse"/><circle r="8" fill="var(--coral)" stroke="#fff" stroke-width="3"/></g>`;
     s += `<g transform="translate(24,404)"><path d="M0 0h${kmPx.toFixed(1)}" stroke="var(--mute)" stroke-width="3"/><text x="${(kmPx + 8).toFixed(1)}" y="4" font-size="12" fill="var(--mute)">5 km</text></g>`;
     $("map").innerHTML = s;
   }
@@ -177,10 +202,10 @@
     const p = pt.matrixTransform(svg.getScreenCTM().inverse());
     state.lng = B.lng0 + ((p.x - 24) / 512) * (B.lng1 - B.lng0);
     state.lat = B.lat0 + ((396 - p.y) / 372) * (B.lat1 - B.lat0);
-    $("quartier").value = "carte"; run();
+    $("quartier").value = "carte"; state.focus = null; run();
   });
 
-  // ---- évaluation
+  // ---- évaluation (mode expert)
   const SET_A = [
     ["J’ai une fuite d’eau sous l’évier, besoin d’un plombier", 35.846, 10.606, "P02"], ["nheb sabbek fi msaken, 3andi mochkla fil robinet", 35.731, 10.581, "P04"],
     ["Mon climatiseur ne refroidit plus", 35.836, 10.596, "P08"], ["el klimatizeur mta3i ma3adech yekhdem", 35.764, 10.811, "P09"],
@@ -204,28 +229,27 @@
     ["nheb pizza taw", 35.836, 10.596, "AUCUN"], ["bonjour", 35.836, 10.596, "AUCUN"],
     ["le chauffe-eau ne chauffe plus", 35.836, 10.596, "P01"], ["électricien pour installer des prises dans la cuisine", 35.846, 10.606, "P05"],
   ];
-  let evalRows = [];
   function runEval(set, label) {
-    evalRows = set.map(([t, la, lo, exp]) => {
+    const rows = set.map(([t, la, lo, exp]) => {
       const r = ENGINE.match(t, la, lo);
       const got = r.none || !r.results.length ? "AUCUN" : r.results[0].id;
       return { t, exp, got, ok: got === exp };
     });
-    const ok = evalRows.filter((r) => r.ok).length;
-    $("acc").textContent = `${ok}/${evalRows.length}`;
-    $("accnote").textContent = `Top-1 accuracy sur ${label}, réglages par défaut.`;
-    $("evalrows").innerHTML = evalRows.map((r) => `<tr><td data-l="Demande">${esc(r.t)}</td><td data-l="Attendu">${r.exp}</td><td data-l="Obtenu">${r.got}</td><td data-l="Résultat" class="${r.ok ? "ok" : "ko"}">${r.ok ? "Correct" : "Erreur"}</td></tr>`).join("");
+    const ok = rows.filter((r) => r.ok).length;
+    $("acc").textContent = `${ok}/${rows.length}`;
+    $("accnote").textContent = `bonnes réponses en n°1 sur ${label}`;
+    $("evalrows").innerHTML = rows.map((r) => `<tr><td>${esc(r.t)}</td><td>${r.exp}</td><td>${r.got}</td><td class="${r.ok ? "ok" : "ko"}">${r.ok ? "Correct" : "Erreur"}</td></tr>`).join("");
   }
   $("setA").addEventListener("click", () => { runEval(SET_A, "les 10 exemples fournis"); $("setA").setAttribute("aria-pressed", "true"); $("setB").setAttribute("aria-pressed", "false"); });
   $("setB").addEventListener("click", () => { runEval(SET_B, "les 28 demandes difficiles"); $("setB").setAttribute("aria-pressed", "true"); $("setA").setAttribute("aria-pressed", "false"); });
 
   addEventListener("claude:export", (e) => {
-    e.detail.setRows("#results", (state.last?.results || []).map((p, i) => ({ Rang: i + 1, Catégorie: p.categorie, Quartier: p.quartier, "Distance (km)": fr(p.dist), Note: p.note, Disponible: p.disponible ? "oui" : "non", Score: Math.round(p.score * 100), Explication: ENGINE.explain(p) })));
+    e.detail.setRows("#results", (state.last?.results || []).map((p, i) => ({ Rang: i + 1, Métier: p.categorie, Quartier: p.quartier, "Distance (km)": fr(p.dist), Note: p.note, Disponible: p.disponible ? "oui" : "non", Explication: ENGINE.explain(p) })));
   });
 
-  // ---- démarrage
-  syncOutputs();
-  setQuartier("Sahloul");
+  // ---- démarrage : un exemple déjà lancé
+  syncOutputs(); drawTiles(); setQuartier("Sahloul");
+  $("q").value = "il y a de l'eau partout dans ma cuisine";
   run();
   runEval(SET_A, "les 10 exemples fournis");
 }
