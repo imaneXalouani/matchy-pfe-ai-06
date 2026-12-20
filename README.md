@@ -98,6 +98,14 @@ Le message utilisateur contient seulement la liste JSON des faits des 5 prestata
 
 J'ai utilisé Claude (Anthropic) comme assistant de code pour écrire et relire ce projet. Les choix (lexique, seuils, formule, vérification anti-invention) ont été discutés et compris ligne par ligne. Bibliothèques : RapidFuzz, Requests, python-dotenv, FastAPI, pytest.
 
+## Site web (démo en ligne)
+
+Le dossier `docs/` est un site statique complet : recherche en français ou en darija, carte des prestataires, réglage des poids du score en direct, détail de ce que le moteur a compris et évaluation intégrée. Le moteur y est porté en JavaScript (`docs/engine.js`) avec exactement les mêmes règles : sur les 38 demandes de test, il donne les mêmes classements et les mêmes scores que la version Python.
+
+* **Mise en ligne** : GitHub, Settings, Pages, branche `main`, dossier `/docs`. Le site est alors en ligne à `https://<compte>.github.io/<depot>/`.
+* **Explications rédigées par le LLM** : déployer `api.py` (Render, Railway…) avec `LLM_PROVIDER` et `LLM_API_KEY`, puis mettre son adresse dans `API_URL` en haut de `docs/app.js`. La clé reste sur le serveur, jamais dans le navigateur.
+* **Photos** : déposer des photos libres de droits dans `docs/photos/` (`plomberie.jpg`, `electricite.jpg`, `climatisation.jpg`, `menuiserie.jpg`, `peinture.jpg`, `menage.jpg`, `cours.jpg`, `mecanique.jpg`, `photographie.jpg`, `coiffure.jpg`, `jardinage.jpg`, `serrurerie.jpg`, `demenagement.jpg`, `garde-enfants.jpg`, `informatique.jpg`, `electromenager.jpg`). Sans photo, une illustration s'affiche à la place.
+
 ## Structure
 
 ```
@@ -112,4 +120,5 @@ matching/
   explain.py        explications LLM + vérification anti-invention
 data/               providers.json, requests.csv
 tests/              tests unitaires + 28 demandes difficiles
+docs/               site web (index.html, app.js, engine.js, data.js, photos/)
 ```

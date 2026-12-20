@@ -1,10 +1,16 @@
 """Petite API : uvicorn api:app --reload  puis  GET /match?texte=...&lat=...&lng=..."""
+import os
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from matching.engine import match
 from matching.explain import explain
 
 app = FastAPI(title="Matchy+ matching")
+# Le site web (docs/) appelle cette API depuis un autre domaine : on l'autorise.
+app.add_middleware(CORSMiddleware, allow_origins=os.getenv("ALLOWED_ORIGINS", "*").split(","),
+                   allow_methods=["GET"], allow_headers=["*"])
 
 
 @app.get("/match")

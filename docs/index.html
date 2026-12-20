@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qrib matching demo</title>
+<meta name="claude:search" content="Démo web d'un moteur de matching de prestataires à domicile autour de Sousse. On écrit un besoin en français ou en darija, on choisit son quartier, et la page classe les artisans par sens, distance et note, avec une carte, des réglages de poids et une évaluation intégrée. Style application de services locaux, bleu méditerranéen et blanc.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a1422);--soft:light-dark(#eef5fc,#101e31);--card:light-dark(#ffffff,#132438);--ink:light-dark(#0c1b2e,#e8f0f9);--mute:light-dark(#4f6178,#9fb2c8);--line:light-dark(#d8e4f0,#22374f);--blue:#0b63ce;--deep:light-dark(#0a4fa6,#3d8bf0);--sea:light-dark(#0b63ce,#0d3f7e);--coral:#ff5a3c;--ok:#1a9b5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,3.6vw,40px)}
+a{color:var(--deep)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mute);max-width:62ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);max-width:none}
+.logo{display:flex;align-items:center;gap:10px;font:700 22px Outfit,sans-serif;text-decoration:none;color:var(--ink)}
+.logo svg{width:34px;height:34px}
+nav .links{margin-left:auto;display:flex;gap:18px;flex-wrap:wrap}
+nav .links a{color:var(--mute);text-decoration:none;font-weight:500;font-size:15px}
+nav .links a:hover{color:var(--ink)}
+@media(max-width:640px){nav .links{display:none}}
+</style>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3c-7.2 0-13 5.6-13 12.6C7 25 20 37 20 37s13-12 13-21.4C33 8.6 27.2 3 20 3z" fill="#0b63ce"/><circle cx="20" cy="15.5" r="5.5" fill="#fff"/><circle cx="20" cy="15.5" r="2.4" fill="#ff5a3c"/></svg>Qrib</a>
+  <div class="links"><a href="#trouver">Trouver</a><a href="#score">Le score</a><a href="#eval">Évaluation</a><a href="#deployer">Déployer</a></div>
+</div></nav>
+
+<style>
+.hero{background:linear-gradient(180deg,var(--sea) 0%,var(--sea) 62%,var(--bg) 62%);color:#fff;padding-bottom:0}
+.hero h1{font-size:clamp(36px,5vw,56px);max-width:16ch}
+.hero .sub{color:#dbe9fb;max-width:56ch;margin:14px 0 22px;font-size:17px}
+.search{display:flex;gap:8px;background:#fff;border-radius:18px;padding:8px;box-shadow:0 18px 40px -18px rgba(5,30,70,.55);flex-wrap:wrap}
+.search input{flex:1 1 260px;border:0;font-size:17px;padding:12px 14px;color:#0c1b2e;background:transparent;border-radius:12px;min-height:48px}
+.search select{border:1px solid #d8e4f0;border-radius:12px;padding:0 12px;min-height:48px;background:#f5f9fd;color:#0c1b2e;font-size:16px}
+.search button{border:0;border-radius:12px;background:var(--coral);color:#fff;font-weight:600;padding:0 22px;min-height:48px;cursor:pointer;font-size:16px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 26px}
+.chips button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px;min-height:40px}
+.chips button b{font-weight:600;color:#ffd5cc;margin-right:6px}
+.stage{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hero" id="top"><div class="wrap">
+  <h1>Le bon artisan, tout près de chez vous.</h1>
+  <p class="sub">Décrivez votre souci comme vous le diriez à un voisin, en français ou en darija, avec ou sans fautes. Qrib comprend le besoin et classe les prestataires de Sousse et Monastir par pertinence, distance et note.</p>
+  <form class="search" id="form" role="search">
+    <input id="q" type="text" autocomplete="off" aria-label="Votre besoin" value="il y a de l'eau partout dans ma cuisine">
+    <select id="quartier" aria-label="Votre quartier"></select>
+    <button type="submit">Trouver</button>
+  </form>
+  <div class="chips" id="chips" aria-label="Exemples"></div>
+
+<style>
+.panel{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 50px -30px rgba(5,30,70,.45);overflow:hidden}
+.panel h3{font-size:19px}
+.phead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:16px 18px 6px;flex-wrap:wrap}
+.phead small{color:var(--mute);font-size:13px}
+#results{list-style:none;margin:0;padding:6px 12px 14px;display:grid;gap:10px}
+.res{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+.res.top{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+.ph{position:relative;width:96px;height:84px;border-radius:12px;overflow:hidden}
+.ph svg,.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.res h4{margin:0;font:600 16px Outfit,sans-serif;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tag{font:500 12px Inter,sans-serif;border-radius:999px;padding:2px 8px;background:var(--soft);color:var(--mute)}
+.tag.off{background:#ffe7e1;color:#b2321b}
+.res p{margin:3px 0 6px;color:var(--mute);font-size:14px}
+.meta{display:flex;gap:12px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.meta b{color:var(--ink);font-weight:600}
+.sc{text-align:right}
+.sc strong{display:block;font:700 24px Outfit,sans-serif;color:var(--deep)}
+.sc span{font-size:12px;color:var(--mute)}
+.stack3{display:flex;height:6px;border-radius:4px;overflow:hidden;background:var(--soft);margin-top:6px;width:120px}
+.stack3 i{display:block}
+.none{padding:22px 18px 26px}
+.none h4{font:600 18px Outfit,sans-serif;margin:0 0 6px}
+@media(max-width:520px){.res{grid-template-columns:72px minmax(0,1fr)}.ph{width:72px;height:72px}.sc{grid-column:1/-1;display:flex;align-items:center;gap:10px;text-align:left}.sc strong{font-size:20px}}
+.mapbox{padding:4px 12px 14px}
+#map{width:100%;height:auto;display:block;border-radius:14px;background:var(--soft);cursor:crosshair;touch-action:manipulation}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);padding:6px 6px 0}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+</style>
+  <div class="stage" id="trouver">
+    <section class="panel" aria-live="polite">
+      <div class="phead"><h3 id="rtitle">Résultats</h3><small id="rnote"></small></div>
+      <div id="none" class="none" hidden></div>
+      <ol id="results"></ol>
+    </section>
+    <section class="panel">
+      <div class="phead"><h3>Où sont-ils ?</h3><small>Cliquez sur la carte pour déplacer votre position</small></div>
+      <div class="mapbox"><svg id="map" viewBox="0 0 560 420" role="img" aria-label="Position des prestataires et du client"></svg>
+      <div class="legend"><span><i style="background:var(--coral)"></i>Vous</span><span><i style="background:var(--blue)"></i>Proposés</span><span><i style="background:#9fb2c8"></i>Autres prestataires</span></div></div>
+    </section>
+  </div>
+</div></header>
+
+<style>
+.tune{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.tune{grid-template-columns:minmax(0,1fr)}}
+.controls{display:grid;gap:16px;background:var(--soft);border-radius:20px;padding:20px}
+.presets{display:flex;gap:8px;flex-wrap:wrap}
+.presets button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:44px;cursor:pointer;font-weight:500}
+.presets button[aria-pressed=true]{background:var(--blue);color:#fff;border-color:var(--blue)}
+.ctl label{display:flex;justify-content:space-between;font-weight:500;font-size:15px}
+.ctl label output{color:var(--deep);font-weight:600}
+.ctl input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+.row2{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.row2 label{display:flex;gap:8px;align-items:center;font-weight:500;min-height:44px}
+.row2 input[type=checkbox]{width:20px;height:20px;accent-color:var(--blue)}
+.row2 select{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card);min-height:44px}
+.brain{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.brain code{background:var(--soft);padding:2px 6px;border-radius:6px;font-size:14px}
+.bars{display:grid;gap:8px;margin-top:14px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 44px;gap:10px;align-items:center;font-size:14px}
+.bar div{height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar div i{display:block;height:100%;background:var(--blue);border-radius:6px}
+.bar.win div i{background:var(--coral)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+</style>
+<section class="band"><div class="wrap tune">
+  <div>
+    <h2>Réglez le moteur</h2>
+    <p class="lead">Les poids de la formule sont les vôtres. Le classement se met à jour en direct, et un prestataire indisponible ne passe jamais en tête.</p>
+    <div class="controls">
+      <div class="presets" id="presets">
+        <button type="button" data-p="0.6,0.25,0.15" aria-pressed="true">Équilibré</button>
+        <button type="button" data-p="0.45,0.45,0.1">Le plus proche</button>
+        <button type="button" data-p="0.45,0.15,0.4">Le mieux noté</button>
+      </div>
+      <div class="ctl"><label for="wSens">Sens de la demande <output id="oSens"></output></label><input type="range" id="wSens" min="0" max="1" step="0.05" value="0.6"></div>
+      <div class="ctl"><label for="wDist">Distance <output id="oDist"></output></label><input type="range" id="wDist" min="0" max="1" step="0.05" value="0.25"></div>
+      <div class="ctl"><label for="wNote">Note des clients <output id="oNote"></output></label><input type="range" id="wNote" min="0" max="1" step="0.05" value="0.15"></div>
+      <div class="ctl"><label for="scale">Échelle de distance <output id="oScale"></output></label><input type="range" id="scale" min="2" max="20" step="1" value="8"></div>
+      <div class="row2">
+        <label><input type="checkbox" id="avail"> Disponibles seulement</label>
+        <label>Rayon <select id="radius"><option value="Infinity">Partout</option><option value="3">3 km</option><option value="10">10 km</option><option value="25">25 km</option></select></label>
+        <label>Résultats <select id="topk"><option>3</option><option selected>5</option><option>8</option></select></label>
+      </div>
+    </div>
+  </div>
+  <div class="brain">
+    <h3>Ce que le moteur a compris</h3>
+    <p class="lead" style="margin:8px 0 0">Texte nettoyé : <code id="norm"></code></p>
+    <div class="bars" id="bars"></div>
+  </div>
+</div></section>
+
+<style>
+.score{background:var(--soft)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:22px}
+@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.steps{grid-template-columns:minmax(0,1fr)}}
+.step{background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line)}
+.step b{font:700 30px Outfit,sans-serif;color:var(--deep);display:block}
+.step h3{font-size:18px;margin:6px 0}
+.step p{margin:0;color:var(--mute);font-size:15px}
+.formula{margin-top:22px;background:var(--card);border-radius:18px;padding:18px;border:1px solid var(--line)}
+.formula pre{margin:0;font-size:14px;line-height:1.7;overflow-x:auto}
+.split{display:flex;height:34px;border-radius:10px;overflow:hidden;margin:14px 0 6px;font-size:13px;font-weight:600;color:#fff}
+.split i{display:flex;align-items:center;padding:0 10px;white-space:nowrap;font-style:normal}
+</style>
+<section class="band score" id="score"><div class="wrap">
+  <h2>Comment le score est calculé</h2>
+  <p class="lead">Quatre étapes, du texte libre au classement. Les mêmes règles tournent ici dans le navigateur et dans la version Python du projet.</p>
+  <div class="steps">
+    <div class="step"><b>1</b><h3>Nettoyer</h3><p>Minuscules, accents retirés, lettres répétées réduites. Les chiffres de la darija (3, 7, 9) sont gardés.</p></div>
+    <div class="step"><b>2</b><h3>Comprendre</h3><p>Vocabulaire français, darija et symptômes par métier, fautes de frappe tolérées par similarité.</p></div>
+    <div class="step"><b>3</b><h3>Dire non</h3><p>Besoin hors catalogue (vétérinaire, avocat…) ou trop flou : la page le dit au lieu d'inventer.</p></div>
+    <div class="step"><b>4</b><h3>Classer</h3><p>Sens, distance et note combinés. Un prestataire indisponible ne sort jamais n°1.</p></div>
+  </div>
+  <div class="formula">
+<pre>pertinence = 0,75 × score du métier + 0,25 × recoupement avec la description
+proximité  = exp(− distance / échelle)        note = (note − 3) / 2
+score      = poids_sens × pertinence + poids_distance × proximité + poids_note × note</pre>
+    <div class="split" id="split"></div>
+    <small id="splitnote" style="color:var(--mute)"></small>
+  </div>
+</div></section>
+
+<style>
+.evalgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:24px;align-items:start;margin-top:20px}
+@media(max-width:860px){.evalgrid{grid-template-columns:minmax(0,1fr)}}
+.big{background:var(--sea);color:#fff;border-radius:20px;padding:22px}
+.big strong{font:700 64px/1 Outfit,sans-serif;display:block}
+.big p{margin:8px 0 16px;color:#dbe9fb}
+.big button{border:0;border-radius:12px;background:#fff;color:var(--blue);font-weight:600;padding:12px 16px;min-height:44px;cursor:pointer;margin:0 8px 8px 0}
+.big button[aria-pressed=true]{background:var(--coral);color:#fff}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px;max-height:420px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}
+th{background:var(--soft);position:sticky;top:0}
+td.ok{color:var(--ok);font-weight:600}td.ko{color:var(--coral);font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}}
+</style>
+<section class="band" id="eval"><div class="wrap">
+  <h2>Évaluation en direct</h2>
+  <p class="lead">Le moteur repasse les demandes de test à chaque ouverture de la page, avec les réglages par défaut. Le second jeu (fautes, darija, demandes sans mot-clé, cas hors catalogue) a été écrit par la candidate.</p>
+  <div class="evalgrid">
+    <div class="big"><strong id="acc"></strong><p id="accnote"></p>
+      <button type="button" id="setA" aria-pressed="true">10 exemples fournis</button><button type="button" id="setB" aria-pressed="false">28 demandes difficiles</button></div>
+    <div class="tablewrap"><table class="stack"><thead><tr><th>Demande</th><th>Attendu</th><th>Obtenu</th><th>Résultat</th></tr></thead><tbody id="evalrows"></tbody></table></div>
+  </div>
+</div></section>
+
+<style>
+.deploy{background:var(--soft)}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+@media(max-width:860px){.dgrid{grid-template-columns:minmax(0,1fr)}}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.dcard h3{font-size:18px;margin-bottom:8px}
+.dcard p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.dcard code{display:block;background:var(--soft);padding:10px;border-radius:10px;font-size:13px;overflow-x:auto;white-space:pre}
+footer{background:#071a33;color:#b9cbe2;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:#fff}
+</style>
+<section class="band deploy" id="deployer"><div class="wrap">
+  <h2>Mise en ligne</h2>
+  <p class="lead">Cette page ne demande aucun serveur : le moteur tourne dans le navigateur. Les explications rédigées par un LLM passent par la petite API Python du projet, pour que la clé reste côté serveur.</p>
+  <div class="dgrid">
+    <div class="dcard"><h3>Site statique</h3><p>Dossier <b>docs/</b> du dépôt, publié par GitHub Pages (Settings, Pages, branche main, dossier /docs).</p><code>https://&lt;compte&gt;.github.io/&lt;depot&gt;/</code></div>
+    <div class="dcard"><h3>API avec LLM</h3><p>Le fichier api.py sur Render ou Railway, variables LLM_PROVIDER et LLM_API_KEY. Puis renseigner API_URL dans docs/app.js.</p><code>uvicorn api:app --host 0.0.0.0</code></div>
+    <div class="dcard"><h3>Vraies photos</h3><p>Déposer des photos libres de droits dans docs/photos/ (plomberie.jpg, electricite.jpg…). Sinon, les illustrations s'affichent.</p><code>docs/photos/plomberie.jpg</code></div>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <span>Démo réalisée par Imane Alouani pour le test technique PFE-AI-06 de Matchy+. Prestataires et notes : données fournies par le test.</span>
+  <span>Code source : moteur Python + cette page, même algorithme.</span>
+</div></footer>
+
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
