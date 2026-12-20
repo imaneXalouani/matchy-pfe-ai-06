@@ -90,14 +90,19 @@
     if (q) { state.lat = q[1]; state.lng = q[2]; $("quartier").value = name; }
   }
   function drawTiles() {
-    $("tiles").innerHTML = TILES.map(([cat, label], i) => `<button type="button" class="tile" data-i="${i}" style="--c:${glow(cat)};--i:${i}">${photo(cat)}<span class="lbl"><b>${esc(label)}</b><small>${COUNT[cat] || 0} artisan${COUNT[cat] > 1 ? "s" : ""}</small></span><span class="ring"></span></button>`).join("");
+    $("tiles").innerHTML = TILES.map(([cat, label], i) => `<button type="button" class="tile" data-i="${i}" style="--i:${i}"><span class="im">${photo(cat)}</span><span class="lbl"><b>${esc(label)}</b><small>${COUNT[cat] || 0} pro${COUNT[cat] > 1 ? "s" : ""}</small></span></button>`).join("");
+    $("pills").innerHTML = TILES.map(([, label], i) => `<button type="button" data-i="${i}">${esc(label)}</button>`).join("");
   }
+  $("pills").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    $("q").value = TILES[+b.dataset.i][2]; run(true);
+  });
   $("tiles").addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
     $("q").value = TILES[+b.dataset.i][2]; run(true);
   });
   // Inclinaison 3D légère des cartes au survol
-  const canTilt = matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches;
+  const canTilt = false;
   if (canTilt) {
     $("tiles").addEventListener("pointermove", (e) => {
       const t = e.target.closest(".tile"); if (!t) return;
@@ -253,10 +258,10 @@
   const LM = { map: null, layer: null, ready: false, byId: {} };
   function initLeaflet() {
     if (!window.L) return;
-    const dark = matchMedia("(prefers-color-scheme: dark)").matches && document.documentElement.dataset.theme !== "light" || document.documentElement.dataset.theme === "dark";
     LM.map = L.map("lmap", { zoomControl: true, scrollWheelZoom: false, attributionControl: true }).setView([state.lat, state.lng], 12);
-    const tiles = L.tileLayer(`https://{s}.basemaps.cartocdn.com/${dark ? "dark_all" : "rastertiles/voyager"}/{z}/{x}/{y}{r}.png`, {
-      maxZoom: 19, subdomains: "abcd", attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    // Tuiles OpenStreetMap standard : gratuites, sans clé (le mode sombre les inverse en CSS).
+    const tiles = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>',
     }).addTo(LM.map);
     $("lmap").hidden = false; // la carte doit être visible pour charger ses tuiles
     LM.map.invalidateSize();
@@ -369,7 +374,14 @@
   addEventListener("resize", onScroll);
 
   // ---- démarrage : un exemple déjà lancé
-  $("qlist").innerHTML = QUARTIERS.map(([n]) => `<span>${esc(n)}</span>`).join("");
+  $("qlist").innerHTML = QUARTIERS.map(([n, la, lo]) => {
+    const near = PROVIDERS.filter((p) => ENGINE.haversineKm(la, lo, p.lat, p.lng) <= 5).length;
+    return `<button type="button" data-q="${esc(n)}"><span>${esc(n)}</span><small>${near} pros à moins de 5 km</small></button>`;
+  }).join("");
+  $("qlist").addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    setQuartier(b.dataset.q); if (!$("q").value.trim()) $("q").value = "plombier"; run(true);
+  });
   syncOutputs(); drawTiles(); showHint(); setQuartier("Sahloul"); onScroll();
   try { initLeaflet(); } catch { /* carte simple */ }
   $("q").value = "il y a de l'eau partout dans ma cuisine";
