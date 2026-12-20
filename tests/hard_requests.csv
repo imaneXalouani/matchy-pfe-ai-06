@@ -1,0 +1,29 @@
+id,langue,texte,quartier_client,lat,lng,attendu_top1
+H01,fr,il y a de l'eau partout dans ma cuisine,Sahloul,35.836,10.596,P01
+H02,fr,j ai une fuitte au niveau du lavabo urgen,Khezama,35.846,10.606,P02
+H03,darija,nheb sabek yesla7li el robinet,Msaken,35.731,10.581,P04
+H04,mix,el dhaw ta7 fil dar kamla w disjoncteur ytih,Kalâa Kebira,35.868,10.534,P06
+H05,fr,plus de lumière dans tout l'appartement depuis ce matin,Kalâa Kebira,35.868,10.534,P06
+H06,fr,la clim fait un bruit bizarre et souffle chaud,Monastir,35.766,10.812,P09
+H07,darija,el klim ma tberredch,Sahloul,35.836,10.596,P08
+H08,fr,ma voiture ne démarre plus,Bouhsina,35.818,10.62,P19
+H09,darija,karhba mta3i t7eb vidange,Kalâa Kebira,35.868,10.534,P18
+H10,fr,machine a laver qui fuit et ne tourne plus,Zaouiet Sousse,35.79,10.63,P28
+H11,darija,el frigo ma3adech ybarred,Zaouiet Sousse,35.79,10.63,P28
+H12,fr,je voudrais repeindre ma chambre,Sousse Médina,35.827,10.637,P12
+H13,darija,nheb n7awel men dar l dar,Zaouiet Sousse,35.79,10.63,P25
+H14,fr,qqn pour garder mon bébé ce soir,Hammam Sousse,35.86,10.595,P26
+H15,fr,mon pc est très lent et le wifi coupe,Sousse Médina,35.827,10.637,P27
+H16,fr,coiffure et maquillage pour mon mariage samedi,Sahloul,35.836,10.596,P22
+H17,fr,photographe pour fiancailles,Monastir,35.766,10.812,P20
+H18,darija,nheb chkoun ycoupili el gazon fil jnina,Kantaoui,35.891,10.596,P23
+H19,fr,cours d'anglais pour ma fille,Sousse Médina,35.827,10.637,P17
+H20,fr,j'ai oublié mes clefs à l'intérieur,Sousse Riadh,35.803,10.606,P24
+H21,fr,nettoyage après travaux de rénovation,Hammam Sousse,35.86,10.595,P15
+H22,fr,changer mes fenêtres en alu,Bouhsina,35.818,10.62,P11
+H23,fr,mon chien est malade il faut un vétérinaire,Sahloul,35.836,10.596,AUCUN
+H24,fr,je cherche un avocat pour un divorce,Khezama,35.846,10.606,AUCUN
+H25,darija,nheb pizza taw,Sahloul,35.836,10.596,AUCUN
+H26,fr,bonjour,Sahloul,35.836,10.596,AUCUN
+H27,fr,le chauffe-eau ne chauffe plus,Sahloul,35.836,10.596,P01
+H28,fr,électricien pour installer des prises dans la cuisine,Khezama,35.846,10.606,P05
