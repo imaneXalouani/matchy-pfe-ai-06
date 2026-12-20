@@ -4,6 +4,8 @@ Imane Alouani · Master d'Excellence en Intelligence Artificielle, FS Ben M'Sik 
 
 Un client écrit son besoin (français, darija tunisienne en lettres latines, fautes, mélange) et le programme renvoie jusqu'à 5 prestataires pertinents, disponibles et proches, avec un score, la distance et une phrase d'explication générée par un LLM.
 
+[![Ouvrir dans Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/imaneXalouani/matchy-pfe-ai-06/blob/main/demo_colab.ipynb)
+
 ## Sommaire
 
 | Partie | Où |
