@@ -37,7 +37,7 @@ Il ne reçoit que les faits, la consigne interdit prix, expérience, délais, av
 Le moteur fonctionne sans lui : le lexique décide, et les explications viennent des phrases modèles. Testé dans `test_llm_down_falls_back`.
 
 **Combien coûte un appel ?**
-Un seul appel groupé pour les 5 explications : environ 330 tokens en entrée et 150 en sortie. La classification n'est appelée que pour les demandes floues. `match.py` affiche le temps et les tokens réels de chaque appel. L'offre gratuite de Groq suffit largement.
+Un seul appel groupé pour les 5 explications. Mesuré avec Groq : environ 470 tokens en entrée et 900 en sortie (le modèle raisonne avant de répondre), 1,3 seconde. La classification n'est appelée que pour les demandes floues. `match.py` affiche le temps et les tokens réels de chaque appel. L'offre gratuite de Groq suffit largement.
 
 **Avec 10 000 prestataires ?**
 Calculer les scores de catégorie une seule fois par demande (déjà le cas), puis ne parcourir que les prestataires de la catégorie retenue et proches : index par catégorie, puis index géographique (geohash ou arbre). Mettre en cache les réponses LLM des demandes fréquentes.

@@ -109,7 +109,7 @@ puis dans `match`, juste après le calcul de la distance :
 
 ## R4. 3 résultats au lieu de 5
 
-`match` a déjà un paramètre `top_k=5` (ligne 146). Pour le choisir en ligne de commande, dans `match.py` :
+`match` a déjà un paramètre `top_k=5` (ligne 147). Pour le choisir en ligne de commande, dans `match.py` :
 
 ```python
     parser.add_argument("--top", type=int, default=5, help="nombre de résultats")
@@ -117,7 +117,7 @@ puis dans `match`, juste après le calcul de la distance :
     result = match(args.texte, args.lat, args.lng, top_k=args.top, use_llm=use_llm)
 ```
 
-Puis : `python match.py "nheb sabbek" 35.836 10.596 --no-llm --top 3`. Pour changer la valeur par défaut partout : `top_k: int = 3` ligne 146.
+Puis : `python match.py "nheb sabbek" 35.836 10.596 --no-llm --top 3`. Pour changer la valeur par défaut partout : `top_k: int = 3` ligne 147.
 
 ## R5. Exclure complètement les indisponibles
 
@@ -269,7 +269,9 @@ LLM_API_KEY=...
 LLM_MODEL=gemini-2.5-flash
 ```
 
-Les adresses et modèles par défaut sont dans `matching/llm.py`, ligne 20. Pour un nouveau fournisseur compatible OpenAI : ajouter une ligne dans `PROVIDERS`.
+Avec Groq, sans `LLM_MODEL`, le modèle utilisé est `openai/gpt-oss-120b`. Alternatives testables : `openai/gpt-oss-20b` (plus rapide), `qwen/qwen3.8-27b`.
+
+Les adresses et modèles par défaut sont dans `matching/llm.py`, ligne 21. Pour voir les modèles disponibles avec sa clé : `https://api.groq.com/openai/v1/models`. Pour un nouveau fournisseur compatible OpenAI : ajouter une ligne dans `PROVIDERS`.
 
 ## R17. Ajouter un test
 

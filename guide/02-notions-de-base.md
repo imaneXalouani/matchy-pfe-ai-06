@@ -117,7 +117,7 @@ P02 gagne : un peu moins précis sur la description, mais plus proche et bien mi
 
 ## 2.9 LLM, API, JSON
 
-* **LLM** (grand modèle de langage) : Llama 3.3 70B chez Groq, Gemini, ou un modèle local avec Ollama. Il comprend les demandes que le lexique ne connaît pas.
+* **LLM** (grand modèle de langage) : `openai/gpt-oss-120b` chez Groq, Gemini, ou un modèle local avec Ollama. Il comprend les demandes que le lexique ne connaît pas.
 * **API compatible OpenAI** : les trois fournisseurs acceptent le même format de requête (`/chat/completions`), donc un seul client suffit (`matching/llm.py`).
 * **JSON imposé** (`response_format`) : la réponse est un objet structuré, facile à lire par le programme, par exemple `{"categorie": "Serrurerie", "confiance": 0.9}`.
 * **Température 0** : réponses stables et moins créatives, donc moins d'inventions.

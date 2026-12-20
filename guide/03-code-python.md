@@ -114,25 +114,25 @@ Les espaces ajoutés autour (`f" {term} "`) obligent l'expression à tomber sur 
 ### Partie 3 : renfort LLM
 
 **`llm_category(raw_text)` (ligne 102)** : envoie au LLM la demande brute et la liste des catégories. Réponse attendue : `{"categorie": "...", "confiance": 0..1}`, ou `"aucun"`.
-* Si le LLM plante (réseau, clé) : on renvoie `(None, 0)` et le moteur continue avec le lexique seul.
+* Si le LLM plante (réseau, clé, modèle retiré) : `llm.warn` affiche la raison dans le terminal, on renvoie `(None, 0)` et le moteur continue avec le lexique seul.
 * Si la catégorie n'existe pas dans la liste : ignorée.
 
 ### Partie 4 : décision
 
-**`understand(raw_text, use_llm)` (ligne 126)** renvoie `(scores, aucun)` :
+**`understand(raw_text, use_llm)` (ligne 127)** renvoie `(scores, aucun)` :
 
 1. normalise et calcule les scores ;
-2. si le meilleur score est < 0,6 et que le LLM est configuré : le LLM donne son avis. Sa catégorie reçoit `max(score actuel, 0,9 × confiance)` (ligne 134). S'il dit « aucun » avec une confiance ≥ 0,7, on s'arrête (ligne 135) ;
-3. ligne 139 : « aucun » si le meilleur score < 0,45, **ou** si un mot hors catalogue est présent et qu'aucune catégorie ne dépasse 0,8.
+2. si le meilleur score est < 0,6 et que le LLM est configuré : le LLM donne son avis. Sa catégorie reçoit `max(score actuel, 0,9 × confiance)` (ligne 135). S'il dit « aucun » avec une confiance ≥ 0,7, on s'arrête (ligne 136) ;
+3. ligne 140 : « aucun » si le meilleur score < 0,45, **ou** si un mot hors catalogue est présent et qu'aucune catégorie ne dépasse 0,8.
 
 Pourquoi « et < 0,8 » : « mon chien a cassé le robinet » contient « chien » mais demande clairement un plombier.
 
 ### Partie 5 : classement
 
-**`match(text, lat, lng, top_k=5, use_llm=True, providers=None)` (ligne 146)** :
+**`match(text, lat, lng, top_k=5, use_llm=True, providers=None)` (ligne 147)** :
 
 ```python
-if cat_score < max(0.3, 0.6 * best):      # ligne 160 : métiers sans rapport écartés
+if cat_score < max(0.3, 0.6 * best):      # ligne 161 : métiers sans rapport écartés
     continue
 relevance = 0.75 * cat_score + 0.25 * description_score(p, words)
 dist = haversine_km(lat, lng, p["lat"], p["lng"])
@@ -151,12 +151,13 @@ Puis tri décroissant. Enfin la règle A2 : le premier prestataire disponible es
 
 | Ligne | Élément | Rôle |
 |---|---|---|
-| 20 | `PROVIDERS` | adresse et modèle par défaut de Groq, Gemini, Ollama |
-| 30 | `LAST_CALL` | temps, tokens d'entrée et de sortie du dernier appel (coût, partie B2) |
-| 36 | `is_configured()` | vrai si `.env` contient un fournisseur et une clé (Ollama n'a pas besoin de clé) |
-| 43 | `chat_json(system, user)` | envoie le message, température 0, JSON imposé, renvoie un dictionnaire |
+| 21 | `PROVIDERS` | adresse et modèle par défaut de Groq, Gemini, Ollama |
+| 31 | `LAST_CALL` | temps, tokens d'entrée et de sortie du dernier appel (coût, partie B2) |
+| 37 | `warn(error)` | affiche pourquoi l'appel a échoué (clé, modèle retiré, réseau) sans arrêter le moteur |
+| 44 | `is_configured()` | vrai si `.env` contient un fournisseur et une clé (Ollama n'a pas besoin de clé) |
+| 51 | `chat_json(system, user)` | envoie le message, température 0, JSON imposé, renvoie un dictionnaire |
 
-La clé est lue dans `.env` (`LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL` facultatif). `.env` n'est jamais commité (`.gitignore`) ; `.env.example` montre le format.
+La clé est lue dans `.env` (`LLM_PROVIDER`, `LLM_API_KEY`, `LLM_MODEL` facultatif). Modèle Groq par défaut : `openai/gpt-oss-120b` (Groq a retiré `llama-3.3-70b-versatile` en 2026 ; si un modèle disparaît, le message de `warn` le dit et il suffit de mettre un autre nom dans `LLM_MODEL`). `.env` n'est jamais commité (`.gitignore`) ; `.env.example` montre le format.
 
 ---
 

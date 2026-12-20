@@ -80,7 +80,7 @@ Honnêteté sur le second chiffre : ces 28 demandes ont été écrites en même 
 
 ## Partie B · Explications par LLM
 
-**Fournisseurs** : Groq (`llama-3.3-70b-versatile` par défaut), Gemini ou Ollama en local, via la même API compatible OpenAI (`matching/llm.py`). Configuration dans `.env`.
+**Fournisseurs** : Groq (`openai/gpt-oss-120b` par défaut, modifiable avec `LLM_MODEL`), Gemini ou Ollama en local, via la même API compatible OpenAI (`matching/llm.py`). Configuration dans `.env`.
 
 **Prompt** (`matching/explain.py`) :
 
@@ -94,7 +94,7 @@ Le message utilisateur contient seulement la liste JSON des faits des 5 prestata
 3. **Vérification après coup** de chaque phrase : tout nombre absent des faits, tout mot qui trahit une invention (prix, dinar, expérience, garanti, avis, diplôme, minutes…) ou un indisponible présenté comme disponible ⇒ la phrase est rejetée et remplacée par une phrase modèle construite uniquement à partir des données. Testé dans `tests/test_engine.py` (une phrase « 15 ans d'expérience, 30 DT » est bien rejetée).
 4. Si le LLM est en panne ou hors délai, le moteur fonctionne quand même (phrases modèles).
 
-**Coût d'un appel** : un seul appel groupé pour les 5 explications (et un appel de classification uniquement pour les demandes floues). Taille estimée : environ 150 tokens de consignes + 180 tokens de faits en entrée, environ 150 tokens en sortie. `match.py` affiche après chaque requête le temps et les tokens réels du dernier appel (champ `usage` de l'API). Sur l'offre gratuite de Groq, cela tient largement dans les quotas.
+**Coût d'un appel** : un seul appel groupé pour les 5 explications (et un appel de classification uniquement pour les demandes floues). Mesuré avec Groq et `openai/gpt-oss-120b` : environ 300 tokens en entrée et 250 en sortie pour classer une demande floue (0,7 s), environ 470 en entrée et 900 en sortie pour les explications de 4 prestataires (1,3 s ; ce modèle « réfléchit » avant de répondre, ces tokens de raisonnement sont comptés en sortie). `match.py` affiche après chaque requête le temps et les tokens réels du dernier appel (champ `usage` de l'API). Sur l'offre gratuite de Groq, cela tient largement dans les quotas.
 
 ## 3 limites
 

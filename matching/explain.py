@@ -91,7 +91,8 @@ def explain(results: list[dict], use_llm: bool = True) -> list[str]:
     try:
         answer = llm.chat_json(SYSTEM_PROMPT, json.dumps(fact_list, ensure_ascii=False))
         by_id = {e.get("id"): e.get("phrase", "") for e in answer.get("explications", [])}
-    except Exception:
+    except Exception as e:
+        llm.warn(e)
         return fallback
     sentences = []
     for fact, backup in zip(fact_list, fallback):

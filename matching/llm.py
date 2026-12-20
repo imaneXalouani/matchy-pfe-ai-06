@@ -7,6 +7,7 @@ Configuration dans .env (jamais dans le dépôt) :
 """
 import json
 import os
+import sys
 import time
 
 import requests
@@ -18,7 +19,7 @@ load_dotenv()
 # 1. FOURNISSEURS : adresse de l'API et modèle par défaut
 # ======================================================================
 PROVIDERS = {
-    "groq": ("https://api.groq.com/openai/v1/chat/completions", "llama-3.3-70b-versatile"),
+    "groq": ("https://api.groq.com/openai/v1/chat/completions", "openai/gpt-oss-120b"),
     "gemini": (
         "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
         "gemini-2.5-flash",
@@ -33,6 +34,13 @@ LAST_CALL = {"seconds": 0.0, "prompt_tokens": 0, "completion_tokens": 0}
 # ======================================================================
 # 2. APPEL : envoi du message, réponse JSON, mesure du coût
 # ======================================================================
+def warn(error: Exception) -> None:
+    """Affiche pourquoi l'appel LLM a échoué (clé, modèle retiré, réseau...), sans arrêter le moteur."""
+    detail = getattr(getattr(error, "response", None), "text", "") or str(error)
+    print(f"[LLM indisponible, repli sur le lexique et les phrases modèles] "
+          f"{type(error).__name__}: {detail[:200]}", file=sys.stderr)
+
+
 def is_configured() -> bool:
     provider = os.getenv("LLM_PROVIDER", "").lower()
     if provider == "ollama":

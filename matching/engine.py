@@ -111,7 +111,8 @@ def llm_category(raw_text: str) -> tuple[str | None, float]:
     user = f"Catégories : {', '.join(LEX)}\nDemande : {raw_text}"
     try:
         answer = llm.chat_json(system, user)
-    except Exception:
+    except Exception as e:
+        llm.warn(e)
         return None, 0.0  # LLM indisponible : on garde le résultat du lexique
     cat = answer.get("categorie")
     conf = float(answer.get("confiance", 0) or 0)
