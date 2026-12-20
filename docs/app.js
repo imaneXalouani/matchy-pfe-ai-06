@@ -52,6 +52,15 @@
     return `<div class="ph"><svg viewBox="0 0 100 90" aria-hidden="true"><defs><linearGradient id="g-${slug}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c2}"/><stop offset="1" stop-color="${c1}"/></linearGradient></defs><rect width="100" height="90" fill="url(#g-${slug})"/><circle cx="84" cy="10" r="26" fill="#fff" opacity=".12"/>${art}</svg><img src="photos/${slug}.jpg" alt="" loading="lazy" onerror="this.remove()"></div>`;
   }
 
+  // Noms fictifs pour la démo (le moteur n'utilise que les données du test).
+  const NAMES = { P01: "Karim B.", P02: "Hichem T.", P03: "Anis M.", P04: "Sami K.", P05: "Walid H.", P06: "Mourad J.", P07: "Amine S.",
+    P08: "Bilel R.", P09: "Fathi Z.", P10: "Lotfi G.", P11: "Nabil A.", P12: "Riadh D.", P13: "Skander M.", P14: "Fatma C.", P15: "Hela B.",
+    P16: "Ines K.", P17: "Sonia L.", P18: "Hamza T.", P19: "Yassine F.", P20: "Oussama N.", P21: "Rania H.", P22: "Amel S.", P23: "Habib O.",
+    P24: "Mehdi Z.", P25: "Chokri B.", P26: "Mariem J.", P27: "Aymen K.", P28: "Tarek M." };
+  const initials = (id) => NAMES[id].split(" ").map((w) => w[0]).join("");
+  const avatar = (p) => `<span class="av" style="background:linear-gradient(135deg,${CAT[p.categorie][2]},${CAT[p.categorie][1]})" aria-hidden="true">${esc(initials(p.id))}</span>`;
+  const HINTS = ["el klim ma tberredch", "ma voiture ne démarre plus", "nheb trisien bech ybadel prise", "j'ai perdu mes clés", "el frigo ma3adech ybarred", "nheb nejjar ya3melli placard"];
+
   function icon(cat) {
     const [slug, c1, c2, art] = CAT[cat];
     return `<svg viewBox="0 0 100 90" aria-hidden="true"><rect width="100" height="90" fill="${c1}"/><circle cx="84" cy="10" r="26" fill="${c2}" opacity=".5"/>${art}</svg>`;
@@ -139,12 +148,12 @@
       none.innerHTML = res.none
         ? `<div class="empty"><h3>Désolé, personne pour ce besoin</h3><p class="lead">${res.outOfScope ? "Ce besoin ne fait pas partie de nos services (artisans et aide à domicile)." : "Nous n'avons pas compris de quel métier il s'agit."} Essayez avec d'autres mots, ou touchez un métier ci-dessus.</p></div>`
         : `<div class="empty"><h3>Personne dans ce rayon</h3><p class="lead">Élargissez le rayon ou décochez « Disponibles seulement » dans le mode expert.</p></div>`;
-      $("rtitle").textContent = "Aucun résultat"; $("rlead").textContent = "";
+      $("rtitle").textContent = "Aucun résultat"; $("rlead").textContent = ""; $("demoNote").hidden = true;
       $("hudN").textContent = "0"; $("hudT").textContent = "artisan pour ce besoin";
       if (scroll) $("trouver").scrollIntoView();
       return;
     }
-    none.hidden = true;
+    none.hidden = true; $("demoNote").hidden = false;
     const r0 = res.results[0];
     $("rtitle").textContent = `${r0.categorie} près de ${place()}`;
     $("rlead").textContent = `Classés du meilleur au moins bon : proches, bien notés et disponibles d'abord.`;
@@ -152,10 +161,11 @@
     $("hudT").textContent = `${res.results.length > 1 ? "artisans trouvés" : "artisan trouvé"} près de ${place()}`;
     list.innerHTML = res.results.map((p, i) => {
       const [slug] = CAT[p.categorie];
-      return `<li class="res${i === 0 ? " top" : ""}" id="r-${esc(p.id)}">
+      return `<li class="res${i === 0 ? " top" : ""}" id="r-${esc(p.id)}" data-open="${esc(p.id)}" tabindex="0" aria-label="Voir le profil de ${esc(NAMES[p.id])}">
         <div class="ph">${icon(p.categorie)}<img src="photos/${slug}.jpg" alt="" loading="lazy" onerror="this.remove()"></div>
         <div><div class="badges">${i === 0 ? '<span class="bdg best">Notre meilleur choix</span>' : ""}${p.disponible ? '<span class="bdg on">Disponible</span>' : '<span class="bdg off">Pas disponible en ce moment</span>'}</div>
-        <h3>${esc(p.categorie)} · ${esc(p.quartier)}</h3>
+        <div class="who">${avatar(p)}<h3>${esc(NAMES[p.id])}</h3></div>
+        <p style="margin:0;font-weight:600;color:var(--ink)">${esc(p.categorie)} · ${esc(p.quartier)}</p>
         <p data-exp="${esc(p.id)}">${esc(ENGINE.explain(p))}</p>
         <div class="facts"><span><strong>${fr(p.dist)} km</strong> de chez vous</span><span><span class="stars" aria-hidden="true">${stars(p.note)}</span> ${fr(p.note)}/5</span>
         <button type="button" class="see" data-id="${esc(p.id)}">Voir sur la carte</button></div></div></li>`;
@@ -166,12 +176,54 @@
     });
     if (scroll) $("trouver").scrollIntoView();
   }
+  $("results").addEventListener("keydown", (e) => {
+    const li = e.target.closest("[data-open]");
+    if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openProfile(li.dataset.open); }
+  });
   $("results").addEventListener("click", (e) => {
-    const b = e.target.closest(".see"); if (!b) return;
+    const b = e.target.closest(".see");
+    if (!b) { const li = e.target.closest("[data-open]"); if (li) openProfile(li.dataset.open); return; }
     state.focus = b.dataset.id; renderMap(state.last);
     document.querySelectorAll(".res").forEach((el) => el.classList.toggle("hl", el.id === "r-" + b.dataset.id));
     $("map").scrollIntoView({ block: "center" });
   });
+
+  // ---- fiche artisan
+  const level = (x, words) => words[x > 0.8 ? 0 : x > 0.55 ? 1 : x > 0.3 ? 2 : 3];
+  function openProfile(id) {
+    const p = state.last.results.find((r) => r.id === id); if (!p) return;
+    const [slug] = CAT[p.categorie];
+    $("dTop").innerHTML = icon(p.categorie) + `<img src="photos/${slug}.jpg" alt="" onerror="this.remove()">`;
+    $("dAv").outerHTML = avatar(p).replace('class="av"', 'class="av" id="dAv"');
+    $("dName").textContent = NAMES[p.id];
+    $("dSub").textContent = `${p.categorie} · ${p.quartier} · ${fr(p.note)}/5`;
+    $("dBadges").innerHTML = (p.id === state.last.results[0].id ? '<span class="bdg best">Notre meilleur choix</span>' : "") +
+      (p.disponible ? '<span class="bdg on">Disponible</span>' : '<span class="bdg off">Pas disponible en ce moment</span>');
+    const rows = [
+      ["Votre besoin", p.relevance, level(p.relevance, ["Correspond très bien", "Correspond bien", "Correspond en partie", "Faible"])],
+      ["Distance", p.proximity, `${fr(p.dist)} km`],
+      ["Avis clients", p.rating, level(p.rating, ["Excellent", "Très bien", "Bien", "Moyen"])],
+    ];
+    $("dWhy").innerHTML = rows.map(([l, v, t]) => `<div><span>${l}</span><i style="width:${Math.max(6, v * 100).toFixed(0)}%"></i><em>${esc(t)}</em></div>`).join("");
+    $("dSkills").innerHTML = p.description.split(", ").map((x) => `<span>${esc(x)}</span>`).join("");
+    $("bDone").hidden = true; $("book").hidden = false; $("book").dataset.id = p.id;
+    $("dlg").showModal();
+  }
+  $("dClose").addEventListener("click", () => $("dlg").close());
+  $("dlg").addEventListener("click", (e) => { if (e.target === $("dlg")) $("dlg").close(); });
+  $("book").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const name = NAMES[$("book").dataset.id];
+    $("book").hidden = true; $("bDone").hidden = false;
+    $("bDone").textContent = `Démo : aucune demande n'a été envoyée. Dans la vraie application, ${name} recevrait votre demande (« ${$("bWhen").value} ») et vous répondrait ici.`;
+    $("bMsg").value = "";
+  });
+
+  // ---- phrases d'exemple qui défilent
+  let hintI = 0;
+  const showHint = () => { $("hint").textContent = `« ${HINTS[hintI % HINTS.length]} »`; };
+  $("hint").addEventListener("click", () => { $("q").value = HINTS[hintI % HINTS.length]; run(true); });
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setInterval(() => { hintI++; showHint(); }, 3500);
 
   function renderBrain(text, res) {
     $("norm").textContent = ENGINE.normalize(text) || "…";
@@ -248,7 +300,7 @@
   });
 
   // ---- démarrage : un exemple déjà lancé
-  syncOutputs(); drawTiles(); setQuartier("Sahloul");
+  syncOutputs(); drawTiles(); showHint(); setQuartier("Sahloul");
   $("q").value = "il y a de l'eau partout dans ma cuisine";
   run();
   runEval(SET_A, "les 10 exemples fournis");

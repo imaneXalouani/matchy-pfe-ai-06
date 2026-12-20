@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f4f8ff,#060d1d);--bg2:light-dark(#e6efff,#0b1630);--glass:light-dark(rgba(255,255,255,.72),rgba(18,32,64,.62));--card:light-dark(#ffffff,#0f1d3a);--ink:light-dark(#071433,#eaf1ff);--mute:light-dark(#4a5a7a,#9eb0d4);--line:light-dark(rgba(18,64,255,.14),rgba(140,170,255,.18));--cobalt:light-dark(#1240ff,#5b7cff);--sky:#3fb8ff;--coral:#ff5a3c;--green:#11a866}
+:root{color-scheme:light dark;--bg:light-dark(#f4f8ff,#060d1d);--bg2:light-dark(#e6efff,#0b1630);--glass:light-dark(rgba(255,255,255,.72),rgba(18,32,64,.62));--card:light-dark(#ffffff,#0f1d3a);--ink:light-dark(#071433,#eaf1ff);--mute:light-dark(#4a5a7a,#9eb0d4);--line:light-dark(rgba(18,64,255,.14),rgba(140,170,255,.18));--cobalt:light-dark(#1240ff,#5b7cff);--sky:#3fb8ff;--coral:#ff5a3c;--green:#11a866;--s1:light-dark(#7cc8ff,#0b1a45);--s2:light-dark(#dff1ff,#26407e);--sun:light-dark(#fff6d8,#e9eefc);--win:light-dark(#1240ff,#ffcf5a);--wall1:light-dark(#ffffff,#c9d3ea);--wall2:light-dark(#e7edf6,#8e9cc0);--road1:light-dark(#e9dcc6,#5c5a6e);--road2:light-dark(#cdb895,#3e3d52);--stars:light-dark(0,1);--seaA:light-dark(#1f7fe0,#0d2a6b);--seaB:light-dark(#5bb6ff,#1d4aa0)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:76px;scroll-behavior:smooth}
@@ -71,6 +71,13 @@ nav .sp{margin-left:auto}
 .scan{animation:scan 5s linear infinite}
 @keyframes scan{0%{transform:translateY(-40px)}100%{transform:translateY(460px)}}
 .cap{font-size:13px;color:var(--mute);margin-top:8px}
+.hint{margin:14px 4px 0;color:var(--mute);font-size:15px}
+.hintbtn{border:0;background:none;color:var(--cobalt);font-weight:600;cursor:pointer;padding:6px 2px;min-height:44px;text-decoration:underline dotted;text-underline-offset:4px;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:clamp(24px,4vw,40px)}
+@media(max-width:700px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{padding:16px 18px}
+.stat b{display:block;font:700 34px/1 "Space Grotesk",sans-serif;background:linear-gradient(135deg,var(--sky),var(--cobalt));-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{color:var(--mute);font-size:15px}
 </style>
 <header class="band hero" id="top"><div class="wrap hgrid">
   <div>
@@ -82,20 +89,23 @@ nav .sp{margin-left:auto}
       <label for="quartier">2. Votre quartier</label>
       <div class="row"><select id="quartier"></select><button class="go" type="submit">Trouver</button></div>
     </form>
+    <p class="hint">Essayez : <button type="button" id="hint" class="hintbtn"></button></p>
     <div class="tiles" id="tiles" aria-label="Ou touchez un métier"></div>
   </div>
   <div class="scene" id="scene">
     <svg viewBox="0 0 500 400" aria-label="Rue de médina tunisienne illustrée, maisons blanches et portes bleues" role="img">
       <defs>
-        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ff"/><stop offset="1" stop-color="#dff1ff"/></linearGradient>
-        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f7fe0"/><stop offset="1" stop-color="#5bb6ff"/></linearGradient>
-        <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9dcc6"/><stop offset="1" stop-color="#cdb895"/></linearGradient>
-        <linearGradient id="wallL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#e7edf6"/></linearGradient>
-        <linearGradient id="wallR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#f6f8fc"/><stop offset="1" stop-color="#d9e2ef"/></linearGradient>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--seaA)"/><stop offset="1" style="stop-color:var(--seaB)"/></linearGradient>
+        <linearGradient id="road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--road1)"/><stop offset="1" style="stop-color:var(--road2)"/></linearGradient>
+        <linearGradient id="wallL" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:var(--wall1)"/><stop offset="1" style="stop-color:var(--wall2)"/></linearGradient>
+        <linearGradient id="wallR" x1="1" y1="0" x2="0" y2="0"><stop offset="0" style="stop-color:var(--wall1)"/><stop offset="1" style="stop-color:var(--wall2)"/></linearGradient>
         <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb8ff" stop-opacity="0"/><stop offset=".5" stop-color="#3fb8ff" stop-opacity=".35"/><stop offset="1" stop-color="#3fb8ff" stop-opacity="0"/></linearGradient>
       </defs>
       <rect width="500" height="400" fill="url(#sky)"/>
-      <circle cx="400" cy="70" r="34" fill="#fff6d8"/>
+      <g style="opacity:var(--stars)" fill="#fff"><circle cx="60" cy="40" r="1.6"/><circle cx="140" cy="70" r="1.2"/><circle cx="220" cy="30" r="1.8"/><circle cx="300" cy="60" r="1.2"/><circle cx="470" cy="40" r="1.5"/><circle cx="350" cy="25" r="1"/><circle cx="100" cy="100" r="1"/></g>
+      <circle cx="400" cy="70" r="34" style="fill:var(--sun)"/><circle cx="400" cy="70" r="52" style="fill:var(--sun)" opacity=".18"/>
+      <path d="M0 150 Q60 128 120 140 Q170 118 220 142 Q280 124 330 140 Q400 120 500 146 V150 H0Z" fill="#9fb4d8" opacity=".5"/>
       <rect y="150" width="500" height="40" fill="url(#sea)"/>
       <path d="M0 158h500" stroke="#bfe3ff" stroke-width="2" opacity=".6"/>
       <path d="M180 190 L320 190 L420 400 L80 400Z" fill="url(#road)"/>
@@ -107,7 +117,7 @@ nav .sp{margin-left:auto}
       <path d="M40 330 L40 230 Q62 200 84 236 L84 318Z" fill="#1240ff"/>
       <path d="M46 326 L46 236 Q62 214 78 240 L78 316Z" fill="none" stroke="#7aa0ff" stroke-width="2"/>
       <circle cx="72" cy="282" r="3" fill="#ffd166"/>
-      <path d="M118 210 L118 176 Q132 160 146 180 L146 216Z" fill="#1240ff"/>
+      <path d="M118 210 L118 176 Q132 160 146 180 L146 216Z" style="fill:var(--win)"/>
       <path d="M118 196h28M132 170v44" stroke="#7aa0ff" stroke-width="1.5"/>
       <path d="M112 216h40l-4 8h-32z" fill="#0c2fb8"/>
       <circle cx="120" cy="150" r="20" fill="#e0378b"/><circle cx="140" cy="146" r="15" fill="#ff5fa8"/><circle cx="104" cy="158" r="14" fill="#c4246f"/><circle cx="130" cy="164" r="12" fill="#ff7bb8"/>
@@ -118,8 +128,10 @@ nav .sp{margin-left:auto}
       <path d="M390 340 L390 232 Q418 196 446 236 L446 326Z" fill="#0f8ad6"/>
       <path d="M398 334 L398 238 Q418 210 438 240 L438 322" fill="none" stroke="#9fd8ff" stroke-width="2"/>
       <circle cx="404" cy="290" r="3.5" fill="#ffd166"/>
-      <path d="M342 214 L342 186 Q354 172 366 190 L366 218Z" fill="#1240ff"/>
+      <path d="M342 214 L342 186 Q354 172 366 190 L366 218Z" style="fill:var(--win)"/><path d="M440 190 L440 166 Q450 154 460 168 L460 194Z" style="fill:var(--win)"/><path d="M436 194h28l-3 6h-22z" fill="#0c2fb8"/>
       <path d="M338 218h32l-3 7h-26z" fill="#0c2fb8"/>
+      <path d="M180 150 Q250 96 320 148 L320 160 Q250 112 180 162Z" style="fill:var(--wall1)" stroke="#c8d2e2"/>
+      <path d="M196 150 Q250 112 304 148" stroke="#1240ff" stroke-width="3" fill="none" opacity=".5"/>
       <!-- lampadaire -->
       <path d="M300 300V196" stroke="#2c3550" stroke-width="4"/><path d="M300 200 Q300 186 314 186" stroke="#2c3550" stroke-width="4" fill="none"/>
       <path d="M306 186h16l-4 10h-8z" fill="#2c3550"/><circle cx="314" cy="198" r="5" fill="#fff3b0"/>
@@ -136,6 +148,12 @@ nav .sp{margin-left:auto}
     <img src="photos/hero.jpg" alt="" onerror="this.remove()">
     <div class="hud glass"><b id="hudN">3</b><span id="hudT">artisans proches trouvés pour vous</span></div>
   </div>
+</div>
+<div class="wrap stats">
+  <div class="stat glass"><b>28</b><span>artisans autour de Sousse</span></div>
+  <div class="stat glass"><b>16</b><span>métiers du quotidien</span></div>
+  <div class="stat glass"><b>12</b><span>quartiers couverts</span></div>
+  <div class="stat glass"><b>2</b><span>langues : français et darija</span></div>
 </div></header>
 
 <style>
@@ -157,6 +175,10 @@ nav .sp{margin-left:auto}
 .facts{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:15px}
 .facts strong{font:700 20px "Space Grotesk",sans-serif}
 .stars{color:#f5a524;letter-spacing:1px}
+.who{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:700 15px "Space Grotesk",sans-serif;color:#fff;flex:none}
+.res{cursor:pointer}.res:hover{border-color:var(--cobalt)}
+.demo{font-size:13px;color:var(--mute);margin:10px 4px 0}
 .see{border:1px solid var(--line);background:transparent;border-radius:12px;padding:8px 12px;min-height:44px;cursor:pointer;font-weight:600;font-size:14px;color:var(--cobalt)}
 @media(max-width:520px){.res{grid-template-columns:96px minmax(0,1fr)}.ph{width:96px;height:96px}.res h3{font-size:18px}}
 .empty{padding:28px;border-radius:22px;background:var(--card);border:1px dashed var(--line)}
@@ -171,7 +193,7 @@ nav .sp{margin-left:auto}
   <h2 id="rtitle">Les artisans pour vous</h2>
   <p class="lead" id="rlead"></p>
   <div class="rgrid">
-    <div aria-live="polite"><div id="none" hidden></div><ol id="results"></ol></div>
+    <div aria-live="polite"><div id="none" hidden></div><ol id="results"></ol><p class="demo" id="demoNote">Noms des artisans fictifs pour la démo. Métiers, quartiers, positions et notes : données du test Matchy+.</p></div>
     <aside class="glass mapcard"><h3>Sur la carte</h3>
       <svg id="map" viewBox="0 0 560 420" role="img" aria-label="Carte des prestataires et de votre position"></svg>
       <div class="legend"><span><i style="background:var(--coral)"></i>Vous</span><span><i style="background:var(--cobalt)"></i>Proposés</span><span><i style="background:#9eb0d4"></i>Autres</span></div>
@@ -270,12 +292,48 @@ score      = sens × pertinence + distance × proximité + note × note</pre>
 </div></section>
 
 <style>
+dialog{border:0;padding:0;border-radius:28px;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--card);color:var(--ink);box-shadow:0 40px 90px -30px rgba(6,20,60,.7)}
+dialog::backdrop{background:rgba(5,12,30,.55);backdrop-filter:blur(4px)}
+.dtop{position:relative;height:150px;overflow:hidden}
+.dtop svg,.dtop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.dclose{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#071433;font-size:22px;cursor:pointer}
+.dbody{padding:0 22px 22px}
+.dbody .av{width:64px;height:64px;font-size:24px;margin-top:-32px;border:4px solid var(--card)}
+.dbody h3{font-size:26px;margin:10px 0 4px}
+.why{display:grid;gap:10px;margin:16px 0}
+.why div{display:grid;grid-template-columns:120px minmax(0,1fr) 92px;gap:10px;align-items:center;font-size:15px}
+.why i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--sky),var(--cobalt))}
+.why em{font-style:normal;color:var(--mute);text-align:right;font-size:14px}
+.chips2{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 16px}
+.chips2 span{background:var(--bg2);border-radius:999px;padding:5px 12px;font-size:14px}
+.book{display:grid;gap:10px;background:var(--bg2);border-radius:18px;padding:14px}
+.book label{font-weight:600;font-size:15px}
+.book select,.book textarea{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:16px;min-height:48px}
+.book textarea{min-height:80px;resize:vertical}
+.book .go{min-height:52px}
+.done{padding:14px;border-radius:14px;background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--ink);font-size:15px}
+@media(max-width:480px){.why div{grid-template-columns:96px minmax(0,1fr) 80px}}
+</style>
+<dialog id="dlg" aria-labelledby="dName"><div class="dtop" id="dTop"></div><button class="dclose" id="dClose" type="button" aria-label="Fermer">×</button>
+  <div class="dbody"><div class="av" id="dAv"></div><h3 id="dName"></h3><p id="dSub" style="margin:0;color:var(--mute)"></p>
+    <div class="badges" id="dBadges" style="margin-top:10px"></div>
+    <h4 style="font-size:17px;margin-top:16px">Pourquoi on vous le propose</h4>
+    <div class="why" id="dWhy"></div>
+    <h4 style="font-size:17px">Ce qu'il fait</h4><div class="chips2" id="dSkills"></div>
+    <form class="book" id="book"><label for="bWhen">Quand souhaitez-vous qu'il passe ?</label>
+      <select id="bWhen"><option>Dès que possible</option><option>Aujourd'hui</option><option>Demain matin</option><option>Demain après-midi</option><option>Cette semaine</option></select>
+      <label for="bMsg">Un mot pour l'artisan (facultatif)</label><textarea id="bMsg" placeholder="Ex. : 2e étage, sonnez deux fois"></textarea>
+      <button class="go" type="submit">Demander un rendez-vous</button></form>
+    <div class="done" id="bDone" hidden></div>
+  </div></dialog>
+
+<style>
 footer{background:#050b18;color:#a9b8d8;font-size:15px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 </style>
 <footer class="band"><div class="wrap">
   <span>Démo réalisée par Imane Alouani pour le test technique PFE-AI-06 de Matchy+. Prestataires, quartiers et notes : données fournies par le test.</span>
-  <span>Rue de médina : illustration.</span>
+  <span>Rue de médina : illustration. Noms des artisans : fictifs.</span>
 </div></footer>
 
 <script src="data.js"></script>
