@@ -15,7 +15,6 @@ Un client écrit son besoin (français, darija tunisienne en lettres latines, fa
 | Résultats et limites | [Résultats](#résultats), [3 limites](#3-limites) |
 | Partie LLM | [Partie B](#partie-b--explications-par-llm) |
 | Site web | [Site web](#site-web-démo-en-ligne) · en ligne : https://imanexalouani.github.io/matchy-pfe-ai-06/ |
-| **Guide détaillé** | [`guide/`](guide/README.md) : démarche, notions de base, code partie par partie, recettes de modification, préparation de l'entretien · [version PDF](guide/Guide_Matchy_PFE-AI-06.pdf) |
 
 ## Lancer
 
